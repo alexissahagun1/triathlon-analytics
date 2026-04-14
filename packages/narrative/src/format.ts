@@ -2,6 +2,7 @@ import type {
   AnalysisResult,
   CoachAnalysis,
   CoachFlag,
+  CoachMetricRow,
   NarrativeAnalysis,
   NarrativeItem,
   NarrativeSection,
@@ -103,25 +104,40 @@ function validateCoachAnalysis(data: CoachAnalysis): void {
   if (!data.summary || typeof data.summary.headline !== 'string') {
     throw new Error('Missing or invalid summary.headline');
   }
+  if (!Array.isArray(data.metrics) || data.metrics.length === 0) {
+    throw new Error('Coach analysis must have at least one metric row');
+  }
+  for (const row of data.metrics) {
+    validateMetricRow(row);
+  }
   if (!Array.isArray(data.flags) || data.flags.length === 0) {
     throw new Error('Coach analysis must have at least one flag');
   }
   for (const flag of data.flags) {
     validateCoachFlag(flag);
   }
+  if (typeof data.tooltips !== 'object' || data.tooltips === null) {
+    throw new Error('Coach analysis must have a tooltips object');
+  }
+}
+
+function validateMetricRow(row: CoachMetricRow): void {
+  if (typeof row.category !== 'string' || typeof row.metric !== 'string') {
+    throw new Error(`Invalid metric row: missing category or metric`);
+  }
+  if (typeof row.value !== 'string') {
+    throw new Error(`Metric "${row.metric}": value must be a string`);
+  }
+  if (!['good', 'ok', 'concern', 'bad'].includes(row.rating)) {
+    throw new Error(`Invalid rating "${row.rating}" in metric "${row.metric}"`);
+  }
 }
 
 function validateCoachFlag(flag: CoachFlag): void {
-  if (!flag.id || typeof flag.metric !== 'string') {
-    throw new Error(`Invalid coach flag: missing id or metric`);
+  if (!['red', 'yellow', 'green'].includes(flag.severity)) {
+    throw new Error(`Invalid severity "${flag.severity}" in flag for metric "${flag.metric}"`);
   }
-  if (!['green', 'yellow', 'red'].includes(flag.severity)) {
-    throw new Error(`Invalid severity "${flag.severity}" in flag "${flag.id}"`);
-  }
-  if (typeof flag.label !== 'string' || typeof flag.value !== 'string') {
-    throw new Error(`Flag "${flag.id}": label and value must be strings`);
-  }
-  if (typeof flag.tooltip !== 'string' || typeof flag.detail !== 'string') {
-    throw new Error(`Flag "${flag.id}": tooltip and detail must be strings`);
+  if (typeof flag.metric !== 'string' || typeof flag.message !== 'string') {
+    throw new Error(`Invalid flag: metric and message must be strings`);
   }
 }

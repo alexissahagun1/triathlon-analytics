@@ -6,7 +6,7 @@ export type {
   AnalysisResult,
   CoachAnalysis,
   CoachFlag,
-  FlagSeverity,
+  CoachMetricRow,
   NarrativeAnalysis,
   NarrativeSection,
   NarrativeItem,

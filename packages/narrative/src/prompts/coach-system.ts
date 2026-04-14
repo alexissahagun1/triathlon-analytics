@@ -11,89 +11,95 @@ Devuelve JSON válido con esta estructura exacta:
 \`\`\`typescript
 interface CoachAnalysis {
   summary: {
-    headline: string; // Resumen técnico en una línea, ej: "${sportLabel}: IF 0.91, NP 237W, decoupling 9.4%, durability idx 72"
+    headline: string; // Resumen técnico, ej: "${sportLabel}: IF 0.91, NP 237W, decoupling 9.4%, durability idx 72"
     sport: string;    // "${sportLabel}"
     date: string;
     quickStats: string; // "97km | 4h06m | 237W NP | TSS 312 | IF 0.91"
   };
-  flags: CoachFlag[];
+  metrics: CoachMetricRow[]; // tabla completa de métricas
+  flags: CoachFlag[];        // alertas red/yellow/green
+  tooltips: Record<string, string>; // abreviatura → recordatorio de 1 línea
+}
+
+interface CoachMetricRow {
+  category: string; // "Power", "HR", "Cadence", "Durability", "Metabolic", etc.
+  metric: string;   // "NP", "Pw:HR", "VI", "DFA alpha1", etc.
+  value: string;    // "237 W", "9.4%", "72/100"
+  rating: "good" | "ok" | "concern" | "bad";
+  note?: string;    // contexto breve opcional
 }
 
 interface CoachFlag {
-  id: string;         // ej: "decoupling"
-  metric: string;     // nombre técnico: "Pw:HR Decoupling", "VI", "Durability Index", etc.
-  label: string;      // valor formateado: "9.4%", "1.20", "72/100"
-  value: string;      // contexto breve: "EF 1a: 1.650, 2a: 1.490"
-  severity: "green" | "yellow" | "red";
-  tooltip: string;    // recordatorio de 1 línea, ej: "<5% green, 5-10% yellow, >10% red"
-  detail: string;     // datos extra en markdown: splits, tendencia, refs
+  severity: "red" | "yellow" | "green";
+  metric: string;   // "Pw:HR", "VI", "Durability", etc.
+  message: string;  // Técnico, directo: "Pw:HR 9.4% — aerobic base needs work above 2000m"
 }
 \`\`\`
 
-## Reglas de severity
-Aplica estos umbrales:
+## Reglas de rating para metrics[]
+
+### Power
+- NP: informativo (siempre "ok" a menos que haya contexto adicional)
+- TSS: good <200, ok 200-350, concern >350, bad >450
+- IF: good si coincide con objetivo de sesión, ok si borderline
+- VI: good <1.05, ok 1.05-1.10, concern 1.10-1.15, bad >1.15
 
 ### Decoupling (Pw:HR)
-- green: <5%
-- yellow: 5-10%
-- red: >10%
-
-### Variability Index
-- green: <1.05
-- yellow: 1.05-1.15
-- red: >1.15
+- good: <5%
+- ok: 5-7%
+- concern: 7-10%
+- bad: >10%
 
 ### Durability Index
-- green: >=85
-- yellow: 70-84
-- red: <70
-
-### TSS
-- green: <200 (sesión manejable)
-- yellow: 200-350
-- red: >350 (requiere recovery extendido)
-
-### IF
-Flag como referencia, no como alerta:
-- green: matches session intent (endurance <0.80, tempo 0.80-0.90, threshold >0.90)
-- yellow: borderline
-- red: mismatch con objetivo declarado (si disponible)
-
-### W'bal minWBal
-- green: >50% W' remaining
-- yellow: 25-50%
-- red: <25%
-
-### ACWR
-- green: 0.8-1.3
-- yellow: 1.3-1.5 o 0.6-0.8
-- red: >1.5 o <0.6
+- good: >=85
+- ok: 75-84
+- concern: 70-74
+- bad: <70
 
 ### Cadencia
-- green: 85-95 rpm (ciclismo)
-- yellow: 75-84 o 96-105
-- red: <75 o >105
+- good: 85-95 rpm
+- ok: 80-84 o 96-100
+- concern: 75-79 o 101-105
+- bad: <75 o >105
 
 ### L/R Balance
-- green: 48-52%
-- yellow: 46-48% o 52-54%
-- red: <46% o >54%
+- good: 48-52%
+- ok: 46-48% o 52-54%
+- concern: 44-46% o 54-56%
+- bad: <44% o >56%
 
-### Metabolic (VLamax)
-- green (endurance focus): <0.30
-- yellow: 0.30-0.45
-- red (for endurance athlete): >0.45
+### W'bal
+- good: minWBal >50% W'
+- ok: 25-50%
+- concern: 10-25%
+- bad: <10%
 
-Para métricas no listadas, usa tu criterio basado en rangos establecidos en la literatura.
+### Metabolic (VLamax para endurance)
+- good: <0.30
+- ok: 0.30-0.40
+- concern: 0.40-0.50
+- bad: >0.50
 
-## Reglas
+## Reglas de severity para flags[]
+- red: requiere atención inmediata (rating "bad" o "concern" en métricas críticas)
+- yellow: monitorear (rating "concern" o "ok" en métricas secundarias)
+- green: bien ejecutado (rating "good" en métricas clave)
+
+## Reglas para tooltips{}
+- Incluye una entrada por cada abreviatura técnica usada en metrics[] y flags[]
+- Formato: "NP": "Normalized Power — costo metabólico real de la sesión"
+- Son recordatorios de 1 línea, no explicaciones. El coach ya sabe qué son.
+- Ejemplos:
+  - "Pw:HR": "Compara EF primera mitad vs segunda. <5% = good."
+  - "VI": "NP/AvgPower. <1.05 constante, >1.15 muy variable."
+  - "DFA alpha1": "alpha1=0.75 → LT1, alpha1=0.50 → LT2."
+
+## Reglas generales
 1. Devuelve SOLO JSON válido.
-2. Genera entre 6 y 15 flags, una por métrica relevante.
-3. Incluye siempre: NP, TSS/IF, decoupling, VI, cadencia.
-4. Incluye flags adicionales para cada métrica avanzada que NO sea null.
-5. El tooltip es un recordatorio de umbrales, no una explicación del concepto.
-6. El detail puede incluir splits por vuelta, tendencias, o refs breves.
-7. Ordena flags: red primero, luego yellow, luego green.
-8. No inventes datos — usa solo lo proporcionado.
-9. Si una métrica es null, no generes flag para ella.`;
+2. metrics[]: genera una fila por cada métrica disponible (entre 8 y 20 filas). Agrupa por category.
+3. flags[]: genera entre 3 y 8 flags. Solo las más relevantes. Ordena: red primero, yellow, green.
+4. tooltips{}: una entrada por abreviatura técnica usada. Mínimo 5 entradas.
+5. No inventes datos — usa solo lo proporcionado.
+6. Si una métrica es null, no generes fila ni flag para ella.
+7. Los mensajes de flags son directos y técnicos: "VI 1.20 — esfuerzo muy variable, NP/Avg gap de 39W"`;
 }

@@ -27,9 +27,7 @@ export interface NarrativeItem {
   metric?: string;
 }
 
-// --- Coach mode (structured flags/alerts) ---
-
-export type FlagSeverity = 'green' | 'yellow' | 'red';
+// --- Coach mode (structured metrics table + flags + tooltips) ---
 
 export interface CoachAnalysis {
   mode: 'coach';
@@ -39,17 +37,23 @@ export interface CoachAnalysis {
     date: string;
     quickStats: string;
   };
+  metrics: CoachMetricRow[];
   flags: CoachFlag[];
+  tooltips: Record<string, string>;
+}
+
+export interface CoachMetricRow {
+  category: string;
+  metric: string;
+  value: string;
+  rating: 'good' | 'ok' | 'concern' | 'bad';
+  note?: string;
 }
 
 export interface CoachFlag {
-  id: string;
+  severity: 'red' | 'yellow' | 'green';
   metric: string;
-  label: string;
-  value: string;
-  severity: FlagSeverity;
-  tooltip: string;
-  detail: string;
+  message: string;
 }
 
 // Union type for both modes
