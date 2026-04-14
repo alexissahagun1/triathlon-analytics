@@ -1,9 +1,5 @@
-import { supabase } from './supabase.js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
-/**
- * Shape of the denormalized latest_metrics JSON stored on each athlete.
- * Updated after every activity upload/sync.
- */
 export interface AthleteSummaryMetrics {
   lastActivityDate: string | null;
   lastActivitySport: string | null;
@@ -21,7 +17,7 @@ export interface AthleteSummaryMetrics {
 const CTL_TC = 42;
 const ATL_TC = 7;
 
-export async function refreshAthleteSummary(athleteId: string): Promise<AthleteSummaryMetrics> {
+export async function refreshAthleteSummary(supabase: SupabaseClient, athleteId: string): Promise<AthleteSummaryMetrics> {
   const since = new Date();
   since.setDate(since.getDate() - 90);
 

@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase.js';
+import { getAuthContext, isAuthError } from '@/lib/supabase/auth';
 
 export async function GET() {
-  const { data: athletes, error } = await supabase
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
+  const { data: athletes, error } = await auth.supabase
     .from('athletes')
     .select('id, name, email, avatar_url, ftp, weight_kg, latest_metrics, is_coach')
     .order('name');

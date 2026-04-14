@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase.js';
+import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth';
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
   const { id } = await params;
 
-  const { data: athlete, error } = await supabase
+  const { data: athlete, error } = await auth.supabase
     .from('athletes')
     .select('*, teams(name)')
     .eq('id', id)
@@ -17,8 +20,7 @@ export async function GET(
     return NextResponse.json({ error: 'Athlete not found' }, { status: 404 });
   }
 
-  // Fetch recent activities
-  const { data: activities } = await supabase
+  const { data: activities } = await auth.supabase
     .from('activities')
     .select('id, sport, start_time, duration_secs, distance_km')
     .eq('athlete_id', id)
@@ -32,6 +34,12 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const csrf = checkCsrf(request);
+  if (csrf) return csrf;
+
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
   const { id } = await params;
   const body = await request.json();
 
@@ -41,7 +49,7 @@ export async function PATCH(
     if (body[key] !== undefined) data[key] = body[key];
   }
 
-  const { data: athlete, error } = await supabase
+  const { data: athlete, error } = await auth.supabase
     .from('athletes')
     .update({ ...data, updated_at: new Date().toISOString() })
     .eq('id', id)

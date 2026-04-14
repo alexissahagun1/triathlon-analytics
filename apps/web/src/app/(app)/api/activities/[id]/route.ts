@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase.js';
+import { getAuthContext, isAuthError } from '@/lib/supabase/auth';
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
   const { id } = await params;
 
-  const { data: activity, error } = await supabase
+  const { data: activity, error } = await auth.supabase
     .from('activities')
     .select('*, athletes(name, weight_kg, ftp)')
     .eq('id', id)
@@ -17,8 +20,7 @@ export async function GET(
     return NextResponse.json({ error: 'Activity not found' }, { status: 404 });
   }
 
-  // Fetch samples separately (large payload, only on detail)
-  const { data: sampleRow } = await supabase
+  const { data: sampleRow } = await auth.supabase
     .from('activity_samples')
     .select('samples')
     .eq('activity_id', id)

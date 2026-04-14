@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase.js';
+import { getAuthContext, isAuthError } from '@/lib/supabase/auth';
 
 export async function GET(request: Request) {
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
   const url = new URL(request.url);
   const metric = url.searchParams.get('metric') ?? 'tss';
   const days = Math.min(365, Math.max(1, parseInt(url.searchParams.get('days') ?? '30', 10)));
@@ -9,13 +12,11 @@ export async function GET(request: Request) {
   const since = new Date();
   since.setDate(since.getDate() - days);
 
-  // Get all athletes
-  const { data: athletes } = await supabase
+  const { data: athletes } = await auth.supabase
     .from('athletes')
     .select('id, name');
 
-  // Get activities in date range
-  const { data: activities } = await supabase
+  const { data: activities } = await auth.supabase
     .from('activities')
     .select('athlete_id, metrics, duration_secs, distance_km')
     .gte('start_time', since.toISOString());

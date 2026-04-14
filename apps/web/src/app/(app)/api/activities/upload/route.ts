@@ -1,26 +1,29 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase.js';
+import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth';
 import { parseGCJson, parseFitFile, analyzeActivity } from '@triathlon/engine';
 import type { AthleteConfig } from '@triathlon/engine';
 import { refreshAthleteSummary } from '@/lib/athlete-summary.js';
 
 export async function POST(request: Request) {
+  const csrf = checkCsrf(request);
+  if (csrf) return csrf;
+
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
-    const athleteId = formData.get('athleteId') as string | null;
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
-    if (!athleteId) {
-      return NextResponse.json({ error: 'No athleteId provided' }, { status: 400 });
-    }
 
-    const { data: athlete, error: athleteErr } = await supabase
+    // Use the authenticated user's athlete profile
+    const { data: athlete, error: athleteErr } = await auth.supabase
       .from('athletes')
       .select('*')
-      .eq('id', athleteId)
+      .eq('id', auth.athleteId)
       .single();
 
     if (athleteErr || !athlete) {
@@ -60,11 +63,10 @@ export async function POST(request: Request) {
 
     const metrics = analyzeActivity(activity, config);
 
-    // Insert activity
-    const { data: stored, error: insertErr } = await supabase
+    const { data: stored, error: insertErr } = await auth.supabase
       .from('activities')
       .insert({
-        athlete_id: athleteId,
+        athlete_id: auth.athleteId,
         sport: activity.sport,
         start_time: activity.startTime.toISOString(),
         duration_secs: metrics.durationSecs,
@@ -78,16 +80,14 @@ export async function POST(request: Request) {
 
     if (insertErr) throw insertErr;
 
-    // Store samples separately
-    await supabase
+    await auth.supabase
       .from('activity_samples')
       .insert({
         activity_id: stored!.id,
         samples: activity.samples,
       });
 
-    // Refresh denormalized summary
-    await refreshAthleteSummary(athleteId);
+    await refreshAthleteSummary(auth.supabase, auth.athleteId);
 
     return NextResponse.json({
       id: stored!.id,

@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase.js';
+import { getAuthContext, isAuthError } from '@/lib/supabase/auth';
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
   const { id } = await params;
   const url = new URL(request.url);
   const page = Math.max(1, parseInt(url.searchParams.get('page') ?? '1', 10));
@@ -12,13 +15,13 @@ export async function GET(
   const offset = (page - 1) * limit;
 
   const [activitiesResult, countResult] = await Promise.all([
-    supabase
+    auth.supabase
       .from('activities')
       .select('id, sport, start_time, duration_secs, distance_km, source_filename, device_name')
       .eq('athlete_id', id)
       .order('start_time', { ascending: false })
       .range(offset, offset + limit - 1),
-    supabase
+    auth.supabase
       .from('activities')
       .select('id', { count: 'exact', head: true })
       .eq('athlete_id', id),

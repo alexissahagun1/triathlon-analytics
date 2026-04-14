@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase.js';
+import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth';
 
 export async function GET() {
-  const { data: athletes, error } = await supabase
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
+  const { data: athletes, error } = await auth.supabase
     .from('athletes')
     .select('*, teams(name)')
     .order('name');
@@ -15,6 +18,12 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const csrf = checkCsrf(request);
+  if (csrf) return csrf;
+
+  const auth = await getAuthContext();
+  if (isAuthError(auth)) return auth;
+
   try {
     const body = await request.json();
     const { name, email, weight_kg, ftp, cp, w_prime, max_hr, lthr, resting_hr, vo2max, team_id } = body;
@@ -26,18 +35,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify team exists
-    const { data: team } = await supabase
-      .from('teams')
-      .select('id')
-      .eq('id', team_id)
-      .single();
-
-    if (!team) {
-      return NextResponse.json({ error: 'Team not found' }, { status: 404 });
-    }
-
-    const { data: athlete, error } = await supabase
+    const { data: athlete, error } = await auth.supabase
       .from('athletes')
       .insert({
         name,
