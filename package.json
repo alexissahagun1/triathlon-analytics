@@ -1,0 +1,14 @@
+{
+  "name": "triathlon-analytics",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run --workspace=apps/web dev",
+    "test": "npm run --workspaces --if-present test",
+    "test:engine": "npm run --workspace=packages/engine test"
+  }
+}
