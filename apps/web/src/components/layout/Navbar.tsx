@@ -2,27 +2,39 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useMode } from '@/lib/hooks/useMode';
+import { createClient } from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const navItems = [
-  { href: '/', label: 'Equipo' },
+  { href: '/dashboard', label: 'Equipo' },
   { href: '/activity/demo-1', label: 'Actividad' },
   { href: '/settings', label: 'Ajustes' },
 ];
 
-export default function Navbar() {
+export default function Navbar({ userName }: { userName?: string }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { mode, theme, toggleMode, toggleTheme } = useMode();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  async function handleLogout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push('/');
+    router.refresh();
+  }
+
+  const initial = userName?.[0]?.toUpperCase() ?? '?';
 
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-border-1 bg-surface-0/90 backdrop-blur-xl backdrop-saturate-150">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 h-12 flex items-center justify-between">
           {/* Wordmark */}
-          <Link href="/" className="flex items-center gap-3 group min-h-[44px] cursor-pointer">
+          <Link href="/dashboard" className="flex items-center gap-3 group min-h-[44px] cursor-pointer">
             <span className="text-[13px] font-bold tracking-[0.2em] uppercase text-text-1 group-hover:text-accent transition-colors duration-200">
               Tibu
             </span>
@@ -35,7 +47,7 @@ export default function Navbar() {
           <nav className="hidden sm:flex items-center gap-1">
             {navItems.map(item => {
               const active = pathname === item.href ||
-                (item.href !== '/' && pathname.startsWith(item.href.split('/').slice(0, 2).join('/')));
+                (item.href !== '/dashboard' && pathname.startsWith(item.href.split('/').slice(0, 2).join('/')));
               return (
                 <Link
                   key={item.href}
@@ -59,7 +71,7 @@ export default function Navbar() {
 
           {/* Controls */}
           <div className="flex items-center gap-1">
-            {/* Mode switch — 44px touch target */}
+            {/* Mode switch */}
             <button
               onClick={toggleMode}
               className="min-w-[44px] min-h-[44px] px-2 flex items-center justify-center cursor-pointer text-[10px] tracking-[0.1em] uppercase font-medium text-text-3 hover:text-text-1 transition-colors duration-200"
@@ -71,7 +83,7 @@ export default function Navbar() {
               )}
             </button>
 
-            {/* Theme toggle — 44px touch target */}
+            {/* Theme toggle */}
             <button
               onClick={toggleTheme}
               className="w-[44px] h-[44px] flex items-center justify-center cursor-pointer text-text-3 hover:text-text-1 transition-colors duration-200"
@@ -86,7 +98,41 @@ export default function Navbar() {
               </svg>
             </button>
 
-            {/* Mobile hamburger — 44px touch target */}
+            {/* User menu */}
+            <div className="relative">
+              <button
+                onClick={() => setUserMenuOpen(!userMenuOpen)}
+                className="w-8 h-8 rounded-full bg-accent/20 text-accent text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-accent/30 transition-colors"
+                aria-label="Menu de usuario"
+              >
+                {initial}
+              </button>
+              <AnimatePresence>
+                {userMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.1 }}
+                    className="absolute right-0 top-10 w-48 bg-surface-1 border border-border-1 rounded-lg shadow-xl py-1 z-50"
+                  >
+                    {userName && (
+                      <div className="px-3 py-2 border-b border-border-1">
+                        <p className="text-xs font-medium text-text-1 truncate">{userName}</p>
+                      </div>
+                    )}
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left px-3 py-2 text-sm text-text-2 hover:bg-surface-0/50 hover:text-text-1 transition-colors cursor-pointer"
+                    >
+                      Cerrar sesion
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Mobile hamburger */}
             <button
               onClick={() => setMobileOpen(o => !o)}
               className="sm:hidden w-[44px] h-[44px] flex flex-col items-center justify-center gap-1.5 cursor-pointer"
@@ -113,7 +159,7 @@ export default function Navbar() {
             <nav className="max-w-[1400px] mx-auto px-5 py-3 flex flex-col gap-1">
               {navItems.map(item => {
                 const active = pathname === item.href ||
-                  (item.href !== '/' && pathname.startsWith(item.href.split('/').slice(0, 2).join('/')));
+                  (item.href !== '/dashboard' && pathname.startsWith(item.href.split('/').slice(0, 2).join('/')));
                 return (
                   <Link
                     key={item.href}
