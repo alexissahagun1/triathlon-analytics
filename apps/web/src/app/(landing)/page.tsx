@@ -374,10 +374,7 @@ export default function LandingPage() {
         />
       </section>
 
-      {/* Ambient backgrounds — cover everything BELOW the hero */}
-      <div className="fixed inset-0 z-0 pointer-events-none" style={{ top: '85vh' }}>
-        <FlowField />
-      </div>
+      {/* Ambient floating formulas — subtle science background */}
       <FloatingFormulas />
 
       <SectionDivider />
