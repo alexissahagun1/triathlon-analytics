@@ -4,48 +4,38 @@ import { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// Ruta Boreal — Circuito JVC, Estadio Akron, Zapopan, Guadalajara
-// 10km loop around Estadio Akron + Villa Panamericana
-const RUTA_BOREAL: [number, number][] = [
-  // Start — north of stadium, Av. del Bajio
-  [-103.4680, 20.6850],
-  [-103.4670, 20.6855],
-  [-103.4655, 20.6858],
-  [-103.4640, 20.6855],
-  // East — heading south past stadium
-  [-103.4620, 20.6845],
-  [-103.4605, 20.6835],
-  [-103.4590, 20.6820],
-  [-103.4580, 20.6810],
-  // Southeast — Villa Panamericana area
-  [-103.4575, 20.6795],
-  [-103.4570, 20.6780],
-  [-103.4565, 20.6770],
-  [-103.4555, 20.6755],
-  // South — toward Av. Tepeyac
-  [-103.4550, 20.6745],
-  [-103.4555, 20.6735],
-  [-103.4565, 20.6728],
-  // Southwest — turning west
-  [-103.4580, 20.6725],
-  [-103.4600, 20.6728],
-  [-103.4620, 20.6732],
-  [-103.4640, 20.6738],
-  // West side — heading north
-  [-103.4660, 20.6745],
-  [-103.4675, 20.6755],
-  [-103.4690, 20.6770],
-  [-103.4700, 20.6785],
-  [-103.4705, 20.6800],
-  [-103.4708, 20.6815],
-  // Northwest — back to start
-  [-103.4705, 20.6830],
-  [-103.4698, 20.6840],
-  [-103.4690, 20.6847],
-  [-103.4680, 20.6850],
+// Alpe d'Huez — one of the most iconic cycling climbs in the world
+// 21 hairpin bends, 13.8km, 1,071m elevation gain
+const ALPE_DHUEZ: [number, number][] = [
+  [6.0710, 45.0540], // Le Bourg-d'Oisans (start)
+  [6.0720, 45.0560],
+  [6.0735, 45.0585],
+  [6.0715, 45.0610], // Hairpin 21
+  [6.0740, 45.0630],
+  [6.0720, 45.0655], // Hairpin 19
+  [6.0750, 45.0675],
+  [6.0730, 45.0700], // Hairpin 17
+  [6.0755, 45.0720],
+  [6.0735, 45.0745], // Hairpin 15
+  [6.0760, 45.0765],
+  [6.0740, 45.0790], // Hairpin 13
+  [6.0765, 45.0810],
+  [6.0745, 45.0830], // Hairpin 11
+  [6.0770, 45.0850],
+  [6.0750, 45.0870], // Hairpin 9
+  [6.0775, 45.0890],
+  [6.0760, 45.0910], // Hairpin 7
+  [6.0780, 45.0935],
+  [6.0765, 45.0955], // Hairpin 5
+  [6.0785, 45.0975],
+  [6.0770, 45.0995], // Hairpin 3
+  [6.0790, 45.1015],
+  [6.0775, 45.1030], // Hairpin 1
+  [6.0785, 45.1045],
+  [6.0795, 45.1060], // Alpe d'Huez summit
 ];
 
-const CENTER: [number, number] = [-103.4630, 20.6790];
+const CENTER: [number, number] = [6.0750, 45.0800];
 
 export default function RouteMap() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -56,11 +46,11 @@ export default function RouteMap() {
 
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+      style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
       center: CENTER,
-      zoom: 14,
-      pitch: 55,
-      bearing: 30,
+      zoom: 12.5,
+      pitch: 0,
+      bearing: 0,
       attributionControl: false,
       interactive: true,
     });
@@ -69,16 +59,7 @@ export default function RouteMap() {
     mapRef.current = map;
 
     map.on('load', () => {
-      // Add 3D terrain if available
-      map.addSource('terrain', {
-        type: 'raster-dem',
-        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-        tileSize: 256,
-        encoding: 'terrarium',
-      });
-      map.setTerrain({ source: 'terrain', exaggeration: 1.5 });
-
-      // Route source with line metrics for gradient
+      // Route source
       map.addSource('route', {
         type: 'geojson',
         lineMetrics: true,
@@ -87,26 +68,26 @@ export default function RouteMap() {
           properties: {},
           geometry: {
             type: 'LineString',
-            coordinates: RUTA_BOREAL,
+            coordinates: ALPE_DHUEZ,
           },
         },
       });
 
-      // Glow layer (wider, transparent)
+      // Route glow
       map.addLayer({
         id: 'route-glow',
         type: 'line',
         source: 'route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-width': 10,
+          'line-width': 8,
           'line-color': '#D45B45',
-          'line-opacity': 0.15,
-          'line-blur': 6,
+          'line-opacity': 0.12,
+          'line-blur': 4,
         },
       });
 
-      // Main route line — gradient
+      // Main route line — gradient green to coral (start to summit)
       map.addLayer({
         id: 'route-line',
         type: 'line',
@@ -119,43 +100,21 @@ export default function RouteMap() {
             ['linear'],
             ['line-progress'],
             0, '#16A34A',
-            0.5, '#D45B45',
-            1, '#16A34A',
+            0.5, '#EA580C',
+            1, '#D45B45',
           ],
         },
       });
 
-      // Start/finish marker
-      new maplibregl.Marker({ color: '#D45B45', scale: 0.5 })
-        .setLngLat(RUTA_BOREAL[0])
+      // Start marker (green)
+      new maplibregl.Marker({ color: '#16A34A', scale: 0.5 })
+        .setLngLat(ALPE_DHUEZ[0])
         .addTo(map);
 
-      // Slow auto-rotate for immersive feel
-      let bearing = 30;
-      let rafId = 0;
-      let rotating = true;
-      function rotate() {
-        if (!rotating || !mapRef.current) return;
-        bearing += 0.05;
-        mapRef.current.setBearing(bearing);
-        rafId = requestAnimationFrame(rotate);
-      }
-
-      // Start rotation after a short delay
-      const timer = setTimeout(rotate, 1000);
-
-      // Stop rotation on user interaction
-      const stopRotation = () => {
-        rotating = false;
-        cancelAnimationFrame(rafId);
-      };
-      map.on('mousedown', stopRotation);
-      map.on('touchstart', stopRotation);
-
-      return () => {
-        clearTimeout(timer);
-        stopRotation();
-      };
+      // Summit marker (coral)
+      new maplibregl.Marker({ color: '#D45B45', scale: 0.5 })
+        .setLngLat(ALPE_DHUEZ[ALPE_DHUEZ.length - 1])
+        .addTo(map);
     });
 
     return () => {
@@ -168,9 +127,9 @@ export default function RouteMap() {
     <div
       ref={containerRef}
       className="w-full rounded-lg overflow-hidden"
-      style={{ height: '220px', boxShadow: 'var(--landing-shadow-card)' }}
+      style={{ height: '220px' }}
       role="img"
-      aria-label="Mapa 3D de ruta ciclista en Guadalajara"
+      aria-label="Mapa de Alpe d'Huez — subida icónica del ciclismo profesional"
     />
   );
 }
