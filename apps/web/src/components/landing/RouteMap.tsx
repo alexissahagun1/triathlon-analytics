@@ -4,19 +4,56 @@ import { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-const ROUTE_COORDS: [number, number][] = [
-  [-103.549, 20.435], [-103.551, 20.433], [-103.555, 20.430],
-  [-103.560, 20.425], [-103.570, 20.418], [-103.580, 20.410],
-  [-103.590, 20.400], [-103.600, 20.395], [-103.610, 20.388],
-  [-103.620, 20.380], [-103.625, 20.375], [-103.630, 20.370],
-  [-103.635, 20.365], [-103.640, 20.360], [-103.642, 20.358],
+// Circuito JVC — Estadio Akron, Zapopan, Guadalajara
+// Real GPS coordinates from OpenStreetMap
+const JVC_LOOP: [number, number][] = [
+  // Start — southeast corner
+  [-103.4613, 20.6796],
+  [-103.4627, 20.6797],
+  [-103.4640, 20.6800],
+  [-103.4648, 20.6804],
+  [-103.4666, 20.6805],
+  [-103.4679, 20.6805],
+  [-103.4682, 20.6806],
+  [-103.4683, 20.6815],
+  // West side — going north
+  [-103.4684, 20.6810],
+  [-103.4695, 20.6818],
+  [-103.4700, 20.6825],
+  [-103.4704, 20.6838],
+  [-103.4704, 20.6853],
+  [-103.4703, 20.6868],
+  [-103.4704, 20.6879],
+  [-103.4707, 20.6881],
+  // North diagonal — going northeast
+  [-103.4703, 20.6886],
+  [-103.4692, 20.6894],
+  [-103.4675, 20.6906],
+  [-103.4667, 20.6912],
+  [-103.4628, 20.6941],
+  [-103.4619, 20.6945],
+  // Return south — northeast to east
+  [-103.4620, 20.6948],
+  [-103.4634, 20.6938],
+  [-103.4648, 20.6928],
+  [-103.4668, 20.6913],
+  [-103.4679, 20.6905],
+  [-103.4704, 20.6887],
+  [-103.4709, 20.6884],
+  // East side — back south to start
+  [-103.4601, 20.6848],
+  [-103.4641, 20.6849],
+  [-103.4649, 20.6853],
+  [-103.4660, 20.6853],
+  [-103.4670, 20.6851],
+  [-103.4678, 20.6846],
+  [-103.4683, 20.6836],
+  [-103.4683, 20.6815],
+  // Close the loop
+  [-103.4613, 20.6796],
 ];
 
-// Midpoint for centering
-const CENTER: [number, number] = [
-  ROUTE_COORDS.reduce((s, c) => s + c[0], 0) / ROUTE_COORDS.length,
-  ROUTE_COORDS.reduce((s, c) => s + c[1], 0) / ROUTE_COORDS.length,
-];
+const CENTER: [number, number] = [-103.4660, 20.6870];
 
 export default function RouteMap() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -29,20 +66,27 @@ export default function RouteMap() {
       container: containerRef.current,
       style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
       center: CENTER,
-      zoom: 11,
-      pitch: 60,
-      bearing: -20,
+      zoom: 14,
+      pitch: 55,
+      bearing: 30,
       attributionControl: false,
       interactive: true,
     });
 
-    // Disable scroll zoom so it doesn't hijack page scroll
     map.scrollZoom.disable();
-
     mapRef.current = map;
 
     map.on('load', () => {
-      // Add route as GeoJSON source with lineMetrics for gradient
+      // Add 3D terrain if available
+      map.addSource('terrain', {
+        type: 'raster-dem',
+        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+        tileSize: 256,
+        encoding: 'terrarium',
+      });
+      map.setTerrain({ source: 'terrain', exaggeration: 1.5 });
+
+      // Route source with line metrics for gradient
       map.addSource('route', {
         type: 'geojson',
         lineMetrics: true,
@@ -51,46 +95,75 @@ export default function RouteMap() {
           properties: {},
           geometry: {
             type: 'LineString',
-            coordinates: ROUTE_COORDS,
+            coordinates: JVC_LOOP,
           },
         },
       });
 
-      // Route line — gradient from bike green to coral
+      // Glow layer (wider, transparent)
+      map.addLayer({
+        id: 'route-glow',
+        type: 'line',
+        source: 'route',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-width': 10,
+          'line-color': '#D45B45',
+          'line-opacity': 0.15,
+          'line-blur': 6,
+        },
+      });
+
+      // Main route line — gradient
       map.addLayer({
         id: 'route-line',
         type: 'line',
         source: 'route',
-        layout: {
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-width': 3.5,
+          'line-width': 3,
           'line-gradient': [
             'interpolate',
             ['linear'],
             ['line-progress'],
             0, '#16A34A',
-            1, '#D45B45',
+            0.5, '#D45B45',
+            1, '#16A34A',
           ],
         },
       });
 
-      // Start marker
-      new maplibregl.Marker({ color: '#16A34A', scale: 0.6 })
-        .setLngLat(ROUTE_COORDS[0])
+      // Start/finish marker
+      new maplibregl.Marker({ color: '#D45B45', scale: 0.5 })
+        .setLngLat(JVC_LOOP[0])
         .addTo(map);
 
-      // End marker
-      new maplibregl.Marker({ color: '#D45B45', scale: 0.6 })
-        .setLngLat(ROUTE_COORDS[ROUTE_COORDS.length - 1])
-        .addTo(map);
+      // Slow auto-rotate for immersive feel
+      let bearing = 30;
+      function rotate() {
+        if (!mapRef.current) return;
+        bearing += 0.05;
+        mapRef.current.setBearing(bearing);
+        requestAnimationFrame(rotate);
+      }
+
+      // Start rotation after a short delay
+      const timer = setTimeout(rotate, 1000);
+
+      // Stop rotation on user interaction
+      map.on('mousedown', () => {
+        mapRef.current = null; // stops the rotate loop
+      });
+      map.on('touchstart', () => {
+        mapRef.current = null;
+      });
+
+      return () => clearTimeout(timer);
     });
 
     return () => {
-      map.remove();
       mapRef.current = null;
+      map.remove();
     };
   }, []);
 
@@ -98,7 +171,7 @@ export default function RouteMap() {
     <div
       ref={containerRef}
       className="w-full rounded-lg overflow-hidden"
-      style={{ height: '200px' }}
+      style={{ height: '220px' }}
     />
   );
 }
