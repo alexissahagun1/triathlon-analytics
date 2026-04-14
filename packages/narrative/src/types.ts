@@ -1,4 +1,7 @@
+// --- Athlete mode (3-layer narrative) ---
+
 export interface NarrativeAnalysis {
+  mode: 'athlete';
   summary: {
     headline: string;
     sport: string;
@@ -23,3 +26,31 @@ export interface NarrativeItem {
   severity: 'positive' | 'neutral' | 'negative';
   metric?: string;
 }
+
+// --- Coach mode (structured flags/alerts) ---
+
+export type FlagSeverity = 'green' | 'yellow' | 'red';
+
+export interface CoachAnalysis {
+  mode: 'coach';
+  summary: {
+    headline: string;
+    sport: string;
+    date: string;
+    quickStats: string;
+  };
+  flags: CoachFlag[];
+}
+
+export interface CoachFlag {
+  id: string;
+  metric: string;
+  label: string;
+  value: string;
+  severity: FlagSeverity;
+  tooltip: string;
+  detail: string;
+}
+
+// Union type for both modes
+export type AnalysisResult = NarrativeAnalysis | CoachAnalysis;

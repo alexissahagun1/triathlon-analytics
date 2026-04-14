@@ -1,5 +1,18 @@
 import type { ActivityMetrics, Sport } from '@triathlon/engine';
-import type { NarrativeAnalysis, NarrativeItem } from './types.js';
+import type { AnalysisResult, CoachAnalysis, CoachFlag, FlagSeverity, NarrativeAnalysis, NarrativeItem } from './types.js';
+
+/**
+ * Generate a mock analysis WITHOUT calling the Claude API.
+ * Supports both athlete and coach modes.
+ */
+export function generateMock(
+  metrics: ActivityMetrics,
+  activity: { sport: Sport; startTime: Date; athlete: string },
+  mode: 'athlete' | 'coach' = 'athlete',
+): AnalysisResult {
+  if (mode === 'coach') return generateMockCoachAnalysis(metrics, activity);
+  return generateMockNarrative(metrics, activity);
+}
 
 /**
  * Generate a mock narrative WITHOUT calling the Claude API.
@@ -43,6 +56,7 @@ export function generateMockNarrative(
   const badItems = buildBadItems(metrics);
 
   return {
+    mode: 'athlete' as const,
     summary: {
       headline: buildHeadline(metrics, activity.sport),
       sport: sportName,
@@ -320,4 +334,217 @@ function buildBadItems(metrics: ActivityMetrics): NarrativeItem[] {
   }
 
   return items.slice(0, 3);
+}
+
+// --- Coach mode mock ---
+
+function generateMockCoachAnalysis(
+  metrics: ActivityMetrics,
+  activity: { sport: Sport; startTime: Date; athlete: string },
+): CoachAnalysis {
+  const hours = Math.floor(metrics.durationSecs / 3600);
+  const mins = Math.floor((metrics.durationSecs % 3600) / 60);
+  const duration = hours > 0 ? `${hours}h${String(mins).padStart(2, '0')}m` : `${mins}min`;
+
+  const sportName = {
+    bike: 'Ciclismo', run: 'Carrera', swim: 'Natación', multisport: 'Triatlón', other: 'Actividad',
+  }[activity.sport];
+
+  const date = activity.startTime.toLocaleDateString('es-MX', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  });
+
+  const quickStats = [
+    `${metrics.distanceKm.toFixed(0)}km`,
+    duration,
+    `${metrics.normalizedPower}W NP`,
+    `TSS ${metrics.tss.toFixed(0)}`,
+    `IF ${metrics.intensityFactor.toFixed(2)}`,
+  ].join(' | ');
+
+  const flags: CoachFlag[] = [];
+
+  // NP
+  flags.push({
+    id: 'np',
+    metric: 'Normalized Power',
+    label: `${metrics.normalizedPower}W`,
+    value: `Avg ${metrics.avgPower}W, Max ${metrics.maxPower}W`,
+    severity: 'green',
+    tooltip: 'Referencia: NP refleja costo metabólico real',
+    detail: `NP/Avg ratio (VI): ${metrics.variabilityIndex.toFixed(2)}`,
+  });
+
+  // TSS / IF
+  const tssSeverity: FlagSeverity = metrics.tss > 350 ? 'red' : metrics.tss > 200 ? 'yellow' : 'green';
+  flags.push({
+    id: 'tss',
+    metric: 'TSS / IF',
+    label: `TSS ${metrics.tss.toFixed(0)} | IF ${metrics.intensityFactor.toFixed(2)}`,
+    value: `${duration}, ${metrics.distanceKm.toFixed(1)}km`,
+    severity: tssSeverity,
+    tooltip: '<200 green, 200-350 yellow, >350 red',
+    detail: `IF zones: <0.75 recovery, 0.75-0.85 endurance, 0.85-0.95 tempo, >0.95 threshold+`,
+  });
+
+  // VI
+  const viSeverity: FlagSeverity = metrics.variabilityIndex > 1.15 ? 'red' : metrics.variabilityIndex > 1.05 ? 'yellow' : 'green';
+  flags.push({
+    id: 'vi',
+    metric: 'Variability Index',
+    label: metrics.variabilityIndex.toFixed(2),
+    value: `NP ${metrics.normalizedPower}W / Avg ${metrics.avgPower}W`,
+    severity: viSeverity,
+    tooltip: '<1.05 green, 1.05-1.15 yellow, >1.15 red',
+    detail: `Alto VI en terreno montañoso puede ser esperado. Evaluar en contexto.`,
+  });
+
+  // Decoupling
+  const dcSeverity: FlagSeverity = metrics.decoupling.decouplingPercent > 10 ? 'red' : metrics.decoupling.decouplingPercent > 5 ? 'yellow' : 'green';
+  flags.push({
+    id: 'decoupling',
+    metric: 'Pw:HR Decoupling',
+    label: `${metrics.decoupling.decouplingPercent.toFixed(1)}%`,
+    value: `EF 1a: ${metrics.decoupling.firstHalfEF.toFixed(3)}, 2a: ${metrics.decoupling.secondHalfEF.toFixed(3)}`,
+    severity: dcSeverity,
+    tooltip: '<5% green, 5-10% yellow, >10% red',
+    detail: `Delta EF: ${(metrics.decoupling.firstHalfEF - metrics.decoupling.secondHalfEF).toFixed(3)}. Ref: Friel`,
+  });
+
+  // Cadence
+  const cadSeverity: FlagSeverity = (metrics.avgCadence < 75 || metrics.avgCadence > 105) ? 'red' : (metrics.avgCadence < 85 || metrics.avgCadence > 95) ? 'yellow' : 'green';
+  flags.push({
+    id: 'cadence',
+    metric: 'Cadencia',
+    label: `${metrics.avgCadence} rpm`,
+    value: `Promedio de sesión`,
+    severity: cadSeverity,
+    tooltip: '85-95 green, 75-84/96-105 yellow, <75/>105 red',
+    detail: `Evaluar splits por vuelta para cambios con fatiga.`,
+  });
+
+  // Durability
+  if (metrics.durability) {
+    const d = metrics.durability;
+    const durSeverity: FlagSeverity = d.durabilityIndex < 70 ? 'red' : d.durabilityIndex < 85 ? 'yellow' : 'green';
+    flags.push({
+      id: 'durability',
+      metric: 'Durability Index',
+      label: `${d.durabilityIndex.toFixed(0)}/100`,
+      value: Object.entries(d.decayPercent).map(([k, v]) => `${k}: -${v.toFixed(1)}%`).join(', '),
+      severity: durSeverity,
+      tooltip: '>=85 green, 70-84 yellow, <70 red',
+      detail: `1er tercio MMP: ${JSON.stringify(d.firstThirdMMP)}. Último: ${JSON.stringify(d.lastThirdMMP)}. Ref: Spragg/Leo`,
+    });
+  }
+
+  // W'bal
+  if (metrics.wBal) {
+    const w = metrics.wBal;
+    // Severity based on minWBal as percentage (assume W' ~20000J if not given)
+    const minPct = w.minWBal / 20000;
+    const wSeverity: FlagSeverity = minPct < 0.25 ? 'red' : minPct < 0.5 ? 'yellow' : 'green';
+    flags.push({
+      id: 'wbal',
+      metric: "W'bal Min",
+      label: `${w.minWBal.toFixed(0)} J`,
+      value: `Tiempo <25%: ${Math.floor(w.timeBelow25Pct / 60)}min`,
+      severity: wSeverity,
+      tooltip: '>50% green, 25-50% yellow, <25% red',
+      detail: `Ref: Skiba et al. (2012)`,
+    });
+  }
+
+  // DFA
+  if (metrics.dfaAlpha1) {
+    const dfa = metrics.dfaAlpha1;
+    flags.push({
+      id: 'dfa',
+      metric: 'DFA Alpha1 Thresholds',
+      label: `LT1: ${dfa.aerobicThresholdHR ?? '—'} bpm | LT2: ${dfa.anaerobicThresholdHR ?? '—'} bpm`,
+      value: 'HRV-derived thresholds',
+      severity: 'green',
+      tooltip: 'alpha1=0.75 → LT1, alpha1=0.50 → LT2',
+      detail: `Ref: Plews/Rogers. Validar vs. lactato si disponible.`,
+    });
+  }
+
+  // L/R Balance
+  if (metrics.lrBalanceDynamic) {
+    const worstZone = metrics.lrBalanceDynamic.byIntensity.reduce(
+      (worst, z) => Math.abs(z.leftPercent - 50) > Math.abs(worst.leftPercent - 50) ? z : worst,
+    );
+    const deviation = Math.abs(worstZone.leftPercent - 50);
+    const lrSeverity: FlagSeverity = deviation > 4 ? 'red' : deviation > 2 ? 'yellow' : 'green';
+    flags.push({
+      id: 'lr-balance',
+      metric: 'L/R Balance',
+      label: `${worstZone.leftPercent.toFixed(1)}/${worstZone.rightPercent.toFixed(1)}`,
+      value: `Peor zona: ${worstZone.zone} (n=${worstZone.sampleCount})`,
+      severity: lrSeverity,
+      tooltip: '48-52% green, 46-48/52-54% yellow, <46/>54% red',
+      detail: metrics.lrBalanceDynamic.byIntensity.map((z) => `${z.zone}: ${z.leftPercent.toFixed(1)}/${z.rightPercent.toFixed(1)}`).join(' | '),
+    });
+  }
+
+  // Metabolic
+  if (metrics.metabolicProfile) {
+    const m = metrics.metabolicProfile;
+    const vlaSeverity: FlagSeverity = m.vlamax > 0.45 ? 'red' : m.vlamax > 0.30 ? 'yellow' : 'green';
+    flags.push({
+      id: 'metabolic',
+      metric: 'Perfil Metabólico',
+      label: `VO2max ${m.vo2maxEstimate.toFixed(1)} | VLamax ${m.vlamax.toFixed(2)}`,
+      value: `FatMax ${m.fatMaxWatts}W (${m.fatMaxGramsPerMin.toFixed(1)} g/min) | MLSS ${m.mlssWatts}W`,
+      severity: vlaSeverity,
+      tooltip: 'VLamax: <0.30 green (endurance), 0.30-0.45 yellow, >0.45 red',
+      detail: `Carbs@FTP: ${m.carbOxidationAtFTP.toFixed(1)} g/min | Fat@FTP: ${m.fatOxidationAtFTP.toFixed(1)} g/min. Ref: San Millán/Mader`,
+    });
+  }
+
+  // Glycogen
+  if (metrics.glycogenEstimate) {
+    const g = metrics.glycogenEstimate;
+    const gSeverity: FlagSeverity = g.depletionMinute !== null && g.depletionMinute < metrics.durationSecs / 60 ? 'red' : 'green';
+    flags.push({
+      id: 'glycogen',
+      metric: 'Glycogen Estimate',
+      label: `Carbs ${g.totalCarbGrams.toFixed(0)}g | Fat ${g.totalFatGrams.toFixed(0)}g`,
+      value: `Depleción: ${g.depletionMinute !== null ? `min ${g.depletionMinute}` : 'No alcanzada'}`,
+      severity: gSeverity,
+      tooltip: 'Red si depleción estimada dentro de la sesión',
+      detail: `Total fuel: ${(g.totalCarbGrams + g.totalFatGrams).toFixed(0)}g. Ref: Burke et al.`,
+    });
+  }
+
+  // Heat/Altitude
+  if (metrics.heatAltitudeCorrection) {
+    const h = metrics.heatAltitudeCorrection;
+    const correctionPct = ((1 - h.altitudeCorrectionFactor * h.heatCorrectionFactor) * 100);
+    const hSeverity: FlagSeverity = correctionPct > 10 ? 'red' : correctionPct > 5 ? 'yellow' : 'green';
+    flags.push({
+      id: 'environment',
+      metric: 'Corrección Ambiental',
+      label: `Alt: ${h.altitudeCorrectionFactor.toFixed(2)} | Heat: ${h.heatCorrectionFactor.toFixed(2)}`,
+      value: `NP corregida: ${h.correctedNP.toFixed(0)}W → sea level: ${h.equivalentSeaLevelNP.toFixed(0)}W`,
+      severity: hSeverity,
+      tooltip: 'Corrección combinada >10% red, 5-10% yellow',
+      detail: `Penalización total: ${correctionPct.toFixed(1)}%. Ref: Clark/Périard`,
+    });
+  }
+
+  // Sort: red first, then yellow, then green
+  const severityOrder: Record<FlagSeverity, number> = { red: 0, yellow: 1, green: 2 };
+  flags.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity]);
+
+  return {
+    mode: 'coach',
+    summary: {
+      headline: `${sportName}: IF ${metrics.intensityFactor.toFixed(2)}, NP ${metrics.normalizedPower}W, decoupling ${metrics.decoupling.decouplingPercent.toFixed(1)}%, durability idx ${metrics.durability?.durabilityIndex.toFixed(0) ?? '—'}`,
+      sport: sportName,
+      date,
+      quickStats,
+    },
+    flags,
+  };
 }

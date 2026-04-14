@@ -1,10 +1,17 @@
-import type { NarrativeAnalysis, NarrativeItem, NarrativeSection } from './types.js';
+import type {
+  AnalysisResult,
+  CoachAnalysis,
+  CoachFlag,
+  NarrativeAnalysis,
+  NarrativeItem,
+  NarrativeSection,
+} from './types.js';
 
 /**
- * Parse and validate the LLM response into a NarrativeAnalysis.
+ * Parse and validate the LLM response into a NarrativeAnalysis or CoachAnalysis.
  * Throws if the response is not valid JSON or doesn't match the schema.
  */
-export function parseNarrativeResponse(raw: string): NarrativeAnalysis {
+export function parseResponse(raw: string, mode: 'athlete' | 'coach'): AnalysisResult {
   // Strip markdown code fences if present
   let cleaned = raw.trim();
   if (cleaned.startsWith('```')) {
@@ -15,13 +22,26 @@ export function parseNarrativeResponse(raw: string): NarrativeAnalysis {
   try {
     parsed = JSON.parse(cleaned);
   } catch {
-    throw new Error(`Failed to parse narrative JSON: ${cleaned.slice(0, 200)}...`);
+    throw new Error(`Failed to parse JSON: ${cleaned.slice(0, 200)}...`);
+  }
+
+  if (mode === 'coach') {
+    const analysis = parsed as CoachAnalysis;
+    validateCoachAnalysis(analysis);
+    return { ...analysis, mode: 'coach' };
   }
 
   const analysis = parsed as NarrativeAnalysis;
   validateNarrative(analysis);
-  return analysis;
+  return { ...analysis, mode: 'athlete' };
 }
+
+/** @deprecated Use parseResponse(raw, 'athlete') instead */
+export function parseNarrativeResponse(raw: string): NarrativeAnalysis {
+  return parseResponse(raw, 'athlete') as NarrativeAnalysis;
+}
+
+// --- Athlete mode validation ---
 
 function validateNarrative(data: NarrativeAnalysis): void {
   if (!data.summary || typeof data.summary.headline !== 'string') {
@@ -74,5 +94,34 @@ function validateItem(item: NarrativeItem, sectionId: string): void {
         `Item "${item.id}": layer1 references term "${termId}" but layer2 has no entry for it`,
       );
     }
+  }
+}
+
+// --- Coach mode validation ---
+
+function validateCoachAnalysis(data: CoachAnalysis): void {
+  if (!data.summary || typeof data.summary.headline !== 'string') {
+    throw new Error('Missing or invalid summary.headline');
+  }
+  if (!Array.isArray(data.flags) || data.flags.length === 0) {
+    throw new Error('Coach analysis must have at least one flag');
+  }
+  for (const flag of data.flags) {
+    validateCoachFlag(flag);
+  }
+}
+
+function validateCoachFlag(flag: CoachFlag): void {
+  if (!flag.id || typeof flag.metric !== 'string') {
+    throw new Error(`Invalid coach flag: missing id or metric`);
+  }
+  if (!['green', 'yellow', 'red'].includes(flag.severity)) {
+    throw new Error(`Invalid severity "${flag.severity}" in flag "${flag.id}"`);
+  }
+  if (typeof flag.label !== 'string' || typeof flag.value !== 'string') {
+    throw new Error(`Flag "${flag.id}": label and value must be strings`);
+  }
+  if (typeof flag.tooltip !== 'string' || typeof flag.detail !== 'string') {
+    throw new Error(`Flag "${flag.id}": tooltip and detail must be strings`);
   }
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivityMetrics } from '@triathlon/engine';
-import { generateMockNarrative } from '../mock.js';
-import { parseNarrativeResponse } from '../format.js';
-import type { NarrativeAnalysis } from '../types.js';
+import { generateMock, generateMockNarrative } from '../mock.js';
+import { parseNarrativeResponse, parseResponse } from '../format.js';
+import type { CoachAnalysis, NarrativeAnalysis } from '../types.js';
 
 // Hardcoded metrics based on a real Muru mountain ride
 const muruMetrics: ActivityMetrics = {
@@ -297,5 +297,132 @@ describe('parseNarrativeResponse', () => {
     expect(() => parseNarrativeResponse(JSON.stringify(bad))).toThrow(
       'references term "test" but layer2 has no entry',
     );
+  });
+});
+
+// --- Coach mode tests ---
+
+const activity = {
+  sport: 'bike' as const,
+  startTime: new Date('2025-11-15T07:30:00'),
+  athlete: 'Alexis',
+};
+
+describe('generateMock (coach mode)', () => {
+  it('returns CoachAnalysis structure', () => {
+    const result = generateMock(muruMetrics, activity, 'coach') as CoachAnalysis;
+
+    expect(result.mode).toBe('coach');
+    expect(result.summary.headline).toContain('Ciclismo');
+    expect(result.summary.quickStats).toContain('TSS');
+    expect(result.summary.quickStats).toContain('IF');
+    expect(Array.isArray(result.flags)).toBe(true);
+    expect(result.flags.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('always includes core flags: NP, TSS, VI, decoupling, cadence', () => {
+    const result = generateMock(muruMetrics, activity, 'coach') as CoachAnalysis;
+    const flagIds = result.flags.map((f) => f.id);
+
+    expect(flagIds).toContain('np');
+    expect(flagIds).toContain('tss');
+    expect(flagIds).toContain('vi');
+    expect(flagIds).toContain('decoupling');
+    expect(flagIds).toContain('cadence');
+  });
+
+  it('includes flags for non-null advanced metrics', () => {
+    const result = generateMock(muruMetrics, activity, 'coach') as CoachAnalysis;
+    const flagIds = result.flags.map((f) => f.id);
+
+    expect(flagIds).toContain('durability');
+    expect(flagIds).toContain('wbal');
+    expect(flagIds).toContain('dfa');
+    expect(flagIds).toContain('lr-balance');
+    expect(flagIds).toContain('metabolic');
+    expect(flagIds).toContain('glycogen');
+    expect(flagIds).toContain('environment');
+  });
+
+  it('applies correct severity thresholds for Muru ride', () => {
+    const result = generateMock(muruMetrics, activity, 'coach') as CoachAnalysis;
+    const byId = Object.fromEntries(result.flags.map((f) => [f.id, f]));
+
+    // VI 1.20 > 1.15 → red
+    expect(byId.vi.severity).toBe('red');
+    // Decoupling 9.4% → yellow (5-10%)
+    expect(byId.decoupling.severity).toBe('yellow');
+    // Cadence 78 → yellow (75-84)
+    expect(byId.cadence.severity).toBe('yellow');
+    // Durability 72 → yellow (70-84)
+    expect(byId.durability.severity).toBe('yellow');
+    // TSS 312 → yellow (200-350)
+    expect(byId.tss.severity).toBe('yellow');
+  });
+
+  it('sorts flags by severity: red first, then yellow, then green', () => {
+    const result = generateMock(muruMetrics, activity, 'coach') as CoachAnalysis;
+    const severityOrder = { red: 0, yellow: 1, green: 2 };
+
+    for (let i = 1; i < result.flags.length; i++) {
+      expect(severityOrder[result.flags[i].severity]).toBeGreaterThanOrEqual(
+        severityOrder[result.flags[i - 1].severity],
+      );
+    }
+  });
+
+  it('each flag has all required fields', () => {
+    const result = generateMock(muruMetrics, activity, 'coach') as CoachAnalysis;
+
+    for (const flag of result.flags) {
+      expect(flag.id).toBeTruthy();
+      expect(flag.metric).toBeTruthy();
+      expect(flag.label).toBeTruthy();
+      expect(typeof flag.value).toBe('string');
+      expect(['green', 'yellow', 'red']).toContain(flag.severity);
+      expect(flag.tooltip).toBeTruthy();
+      expect(typeof flag.detail).toBe('string');
+    }
+  });
+});
+
+describe('parseResponse (coach mode)', () => {
+  const validCoach: CoachAnalysis = {
+    mode: 'coach',
+    summary: {
+      headline: 'Ciclismo: IF 0.91, NP 237W',
+      sport: 'Ciclismo',
+      date: '15 de noviembre de 2025',
+      quickStats: '97km | 4h06m | 237W NP | TSS 312',
+    },
+    flags: [
+      {
+        id: 'vi',
+        metric: 'Variability Index',
+        label: '1.20',
+        value: 'NP 237W / Avg 198W',
+        severity: 'red',
+        tooltip: '<1.05 green, 1.05-1.15 yellow, >1.15 red',
+        detail: 'Terreno montañoso puede explicar VI alto.',
+      },
+    ],
+  };
+
+  it('parses valid coach JSON', () => {
+    const result = parseResponse(JSON.stringify(validCoach), 'coach') as CoachAnalysis;
+    expect(result.mode).toBe('coach');
+    expect(result.flags).toHaveLength(1);
+    expect(result.flags[0].severity).toBe('red');
+  });
+
+  it('throws on empty flags array', () => {
+    const bad = { ...validCoach, flags: [] };
+    expect(() => parseResponse(JSON.stringify(bad), 'coach')).toThrow('at least one flag');
+  });
+
+  it('throws on invalid severity', () => {
+    const bad = structuredClone(validCoach);
+    (bad.flags[0] as any).severity = 'orange';
+    expect(() => parseResponse(JSON.stringify(bad), 'coach')).toThrow('Invalid severity');
   });
 });
