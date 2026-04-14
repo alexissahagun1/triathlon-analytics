@@ -8,20 +8,19 @@ interface ThreeLayerTextProps {
   layer1: string;
   layer2Terms?: Record<string, string>;
   layer3?: string;
-  className?: string;
 }
 
-export default function ThreeLayerText({ layer1, layer2Terms, layer3, className = '' }: ThreeLayerTextProps) {
+export default function ThreeLayerText({ layer1, layer2Terms, layer3 }: ThreeLayerTextProps) {
   const { mode } = useMode();
   const [expandedTerms, setExpandedTerms] = useState<Set<string>>(new Set());
-  const [showNerd, setShowNerd] = useState(false);
+  const [showRaw, setShowRaw] = useState(false);
 
   if (mode === 'coach') {
     return (
-      <div className={className}>
-        <p className="text-sm text-text-primary leading-relaxed">{layer1}</p>
+      <div>
+        <p className="text-[12px] leading-[1.7] text-text-2">{layer1}</p>
         {layer3 && (
-          <pre className="text-xs text-text-muted mt-2 font-mono bg-bg-primary rounded-lg p-3 overflow-x-auto">
+          <pre className="mt-2 text-[9px] font-data text-text-3 bg-surface-1 rounded px-2.5 py-2 overflow-x-auto">
             {layer3}
           </pre>
         )}
@@ -32,29 +31,27 @@ export default function ThreeLayerText({ layer1, layer2Terms, layer3, className 
   const toggleTerm = (term: string) => {
     setExpandedTerms(prev => {
       const next = new Set(prev);
-      if (next.has(term)) next.delete(term);
-      else next.add(term);
+      next.has(term) ? next.delete(term) : next.add(term);
       return next;
     });
   };
 
-  // Render text with clickable terms
-  let rendered = layer1;
+  // Build parts with clickable terms
   const parts: React.ReactNode[] = [];
   if (layer2Terms) {
-    const sortedTerms = Object.keys(layer2Terms).sort((a, b) => b.length - a.length);
-    let remaining = rendered;
+    const terms = Object.keys(layer2Terms).sort((a, b) => b.length - a.length);
+    let remaining = layer1;
     let key = 0;
 
     while (remaining.length > 0) {
       let earliest = -1;
-      let matchedTerm = '';
+      let match = '';
 
-      for (const term of sortedTerms) {
+      for (const term of terms) {
         const idx = remaining.toLowerCase().indexOf(term.toLowerCase());
         if (idx !== -1 && (earliest === -1 || idx < earliest)) {
           earliest = idx;
-          matchedTerm = term;
+          match = term;
         }
       }
 
@@ -63,59 +60,59 @@ export default function ThreeLayerText({ layer1, layer2Terms, layer3, className 
         break;
       }
 
-      if (earliest > 0) {
-        parts.push(<span key={key++}>{remaining.slice(0, earliest)}</span>);
-      }
+      if (earliest > 0) parts.push(<span key={key++}>{remaining.slice(0, earliest)}</span>);
 
-      const termText = remaining.slice(earliest, earliest + matchedTerm.length);
-      const isExpanded = expandedTerms.has(matchedTerm);
+      const original = remaining.slice(earliest, earliest + match.length);
+      const open = expandedTerms.has(match);
       parts.push(
         <span key={key++} className="inline">
           <button
-            onClick={() => toggleTerm(matchedTerm)}
-            className="text-accent border-b border-dashed border-accent hover:border-solid transition-colors"
+            onClick={() => toggleTerm(match)}
+            className="text-accent border-b border-dotted border-accent/40 hover:border-accent transition-colors duration-200"
           >
-            {termText}
+            {original}
           </button>
           <AnimatePresence>
-            {isExpanded && (
+            {open && (
               <motion.span
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="block text-xs text-text-secondary bg-accent-dim rounded-lg px-3 py-2 my-1 leading-relaxed"
+                transition={{ duration: 0.2 }}
+                className="block text-[11px] text-text-2 bg-accent-muted border-l-2 border-accent/20 pl-3 pr-2 py-2 my-1.5 leading-relaxed rounded-r overflow-hidden"
               >
-                {layer2Terms[matchedTerm]}
+                {layer2Terms[match]}
               </motion.span>
             )}
           </AnimatePresence>
         </span>
       );
 
-      remaining = remaining.slice(earliest + matchedTerm.length);
+      remaining = remaining.slice(earliest + match.length);
     }
   } else {
-    parts.push(<span key="0">{rendered}</span>);
+    parts.push(<span key="0">{layer1}</span>);
   }
 
   return (
-    <div className={className}>
-      <p className="text-sm text-text-primary leading-relaxed">{parts}</p>
+    <div>
+      <p className="text-[12px] leading-[1.7] text-text-2">{parts}</p>
       {layer3 && (
         <>
           <button
-            onClick={() => setShowNerd(!showNerd)}
-            className="text-xs text-accent mt-2 hover:underline"
+            onClick={() => setShowRaw(!showRaw)}
+            className="mt-2 text-[9px] tracking-[0.08em] uppercase font-medium text-text-4 hover:text-text-3 transition-colors duration-200"
           >
-            {showNerd ? 'Ocultar datos' : 'Ver datos crudos'}
+            {showRaw ? 'Ocultar datos' : 'Datos crudos'}
           </button>
           <AnimatePresence>
-            {showNerd && (
+            {showRaw && (
               <motion.pre
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="text-xs text-text-muted mt-1 font-mono bg-bg-primary rounded-lg p-3 overflow-x-auto"
+                transition={{ duration: 0.2 }}
+                className="mt-1 text-[9px] font-data text-text-3 bg-surface-1 rounded px-2.5 py-2 overflow-x-auto overflow-hidden"
               >
                 {layer3}
               </motion.pre>

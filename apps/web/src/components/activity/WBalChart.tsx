@@ -1,15 +1,6 @@
 'use client';
 
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ReferenceLine,
-  ReferenceArea,
-} from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts';
 
 interface WBalResult {
   timeSeries: Array<{ secs: number; wBal: number }>;
@@ -17,76 +8,64 @@ interface WBalResult {
   timeBelow25Pct: number;
 }
 
-interface WBalChartProps {
-  wBal: WBalResult;
-  wPrime?: number;
-}
-
-function formatTime(secs: number): string {
+function fmtTime(secs: number): string {
   const h = Math.floor(secs / 3600);
   const m = Math.floor((secs % 3600) / 60);
   return h > 0 ? `${h}:${m.toString().padStart(2, '0')}` : `${m}m`;
 }
 
-export default function WBalChart({ wBal, wPrime = 20000 }: WBalChartProps) {
+export default function WBalChart({ wBal, wPrime = 20000 }: { wBal: WBalResult; wPrime?: number }) {
   const dangerLine = wPrime * 0.25;
 
-  const data = wBal.timeSeries.map(p => ({
-    ...p,
-    wBalKJ: Math.round(p.wBal / 100) / 10,
-    time: formatTime(p.secs),
-  }));
-
   return (
-    <div className="bg-bg-card border border-border-subtle rounded-xl p-4">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-text-primary">W&apos;bal</h2>
-        <div className="flex gap-4 text-xs text-text-muted">
-          <span>Min: <span className="text-negative font-medium">{(wBal.minWBal / 1000).toFixed(1)}kJ</span></span>
-          <span>Tiempo &lt;25%: <span className="text-warning font-medium">{Math.round(wBal.timeBelow25Pct / 60)}min</span></span>
+    <div>
+      <div className="flex gap-6 mb-3">
+        <div>
+          <span className="text-[9px] font-data text-text-4 block">Min</span>
+          <span className="text-[13px] font-data font-semibold text-danger">{(wBal.minWBal / 1000).toFixed(1)}kJ</span>
+        </div>
+        <div>
+          <span className="text-[9px] font-data text-text-4 block">&lt;25%</span>
+          <span className="text-[13px] font-data font-semibold text-warning">{Math.round(wBal.timeBelow25Pct / 60)}min</span>
         </div>
       </div>
 
-      <div className="h-48">
+      <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data}>
+          <AreaChart data={wBal.timeSeries} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
             <XAxis
               dataKey="secs"
-              tickFormatter={formatTime}
-              tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+              tickFormatter={fmtTime}
+              tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
               axisLine={false}
               tickLine={false}
+              interval="preserveStartEnd"
             />
             <YAxis
-              tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+              tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
               axisLine={false}
               tickLine={false}
-              width={40}
-              unit="kJ"
-              tickFormatter={(v) => (v / 1000).toFixed(0)}
+              width={36}
+              tickFormatter={v => `${(v / 1000).toFixed(0)}`}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '8px',
-                fontSize: '12px',
+                backgroundColor: 'var(--surface-2)',
+                border: '1px solid var(--border-2)',
+                borderRadius: '4px',
+                fontSize: '10px',
+                fontFamily: 'var(--font-data)',
               }}
-              labelFormatter={(val) => formatTime(val as number)}
-              formatter={(value: number) => [`${(value / 1000).toFixed(1)} kJ`, "W'bal"]}
+              labelFormatter={(v: any) => fmtTime(v as number)}
+              formatter={(value: any) => [`${(Number(value) / 1000).toFixed(1)} kJ`, "W'bal"]}
             />
-            <ReferenceLine
-              y={dangerLine}
-              stroke="var(--negative)"
-              strokeDasharray="4 4"
-              label={{ value: '25%', fontSize: 9, fill: 'var(--negative)' }}
-            />
+            <ReferenceLine y={dangerLine} stroke="var(--danger)" strokeDasharray="3 4" strokeOpacity={0.5} />
             <Area
               dataKey="wBal"
-              fill="#00D4FF"
-              fillOpacity={0.15}
-              stroke="#00D4FF"
-              strokeWidth={2}
+              fill="var(--ch-power)"
+              fillOpacity={0.06}
+              stroke="var(--ch-power)"
+              strokeWidth={1.2}
               isAnimationActive={false}
             />
           </AreaChart>

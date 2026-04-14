@@ -1,21 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClientProviders from "./providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "TibuAI — Triathlon Analytics",
-  description: "AI-powered triathlon analytics platform for athletes and coaches",
+  title: "TibuAI",
+  description: "Triathlon analytics for athletes who demand precision",
 };
 
 export default function RootLayout({
@@ -24,11 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
+    <html lang="es" className="h-full" suppressHydrationWarning>
       <head>
         <link
           rel="stylesheet"
@@ -37,7 +22,7 @@ export default function RootLayout({
           crossOrigin=""
         />
       </head>
-      <body className="min-h-full flex flex-col bg-bg-primary text-text-primary">
+      <body className="min-h-full bg-surface-0 text-text-1 grain">
         <ClientProviders>{children}</ClientProviders>
       </body>
     </html>

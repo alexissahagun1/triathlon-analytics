@@ -7,7 +7,9 @@ export default function ClientProviders({ children }: { children: React.ReactNod
   return (
     <ModeProvider>
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        {children}
+      </main>
     </ModeProvider>
   );
 }

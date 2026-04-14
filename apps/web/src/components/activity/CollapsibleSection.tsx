@@ -13,24 +13,16 @@ export default function CollapsibleSection({ title, defaultOpen = false, childre
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div>
+    <div className="border-t border-border-1">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 w-full text-left py-2 group"
+        className="flex items-center justify-between w-full py-4 group"
       >
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className={`text-text-muted transition-transform ${open ? 'rotate-90' : ''}`}
-        >
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-        <span className="text-sm font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+        <span className="text-[11px] tracking-[0.06em] uppercase font-semibold text-text-3 group-hover:text-text-1 transition-colors duration-200">
           {title}
+        </span>
+        <span className={`text-text-4 transition-transform duration-200 ${open ? 'rotate-45' : ''}`}>
+          +
         </span>
       </button>
       <AnimatePresence>
@@ -39,8 +31,8 @@ export default function CollapsibleSection({ title, defaultOpen = false, childre
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
+            transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+            className="overflow-hidden pb-6"
           >
             {children}
           </motion.div>

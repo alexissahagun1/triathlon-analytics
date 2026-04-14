@@ -20,182 +20,145 @@ export default function SettingsPage() {
     setUploadResult(null);
     try {
       const result = await uploadActivity('a1', file);
-      setUploadResult(`Actividad subida: ${result.sport} - ${result.distanceKm?.toFixed(1)}km`);
+      setUploadResult(`Subida: ${result.sport} \u2014 ${result.distanceKm?.toFixed(1)}km`);
     } catch {
-      setUploadResult('Error al subir el archivo');
+      setUploadResult('Error al subir');
     } finally {
       setUploading(false);
     }
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div className="max-w-[600px] mx-auto px-5 sm:px-8">
+      {/* Header */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
+        className="pt-8 pb-6 sm:pt-12 sm:pb-8 border-b border-border-1"
       >
-        <h1 className="text-xl font-bold text-text-primary">Ajustes</h1>
-        <p className="text-sm text-text-secondary">Configura tu experiencia en TibuAI</p>
+        <h1 className="text-[28px] sm:text-[36px] font-light tracking-tight text-text-1 leading-none">
+          Ajustes
+        </h1>
       </motion.div>
 
-      {/* Mode toggle */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-        className="bg-bg-card border border-border-subtle rounded-xl p-5 space-y-4"
-      >
-        <h2 className="text-sm font-semibold text-text-primary">Modo de visualizacion</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => setMode('athlete')}
-            className={`p-4 rounded-xl border-2 text-left transition-all ${
-              mode === 'athlete'
-                ? 'border-accent bg-accent/10'
-                : 'border-border-subtle hover:border-text-muted'
-            }`}
-          >
-            <p className="text-sm font-semibold text-text-primary mb-1">Atleta</p>
-            <p className="text-xs text-text-muted">
-              Lenguaje sencillo con explicaciones expandibles. Ideal para deportistas.
-            </p>
-          </button>
-          <button
-            onClick={() => setMode('coach')}
-            className={`p-4 rounded-xl border-2 text-left transition-all ${
-              mode === 'coach'
-                ? 'border-accent bg-accent/10'
-                : 'border-border-subtle hover:border-text-muted'
-            }`}
-          >
-            <p className="text-sm font-semibold text-text-primary mb-1">Coach</p>
-            <p className="text-xs text-text-muted">
-              Terminologia tecnica, vista de equipo, flags de riesgo. Para entrenadores.
-            </p>
-          </button>
+      {/* Mode */}
+      <div className="py-6 border-b border-border-1">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
+          Modo
+        </span>
+        <div className="flex gap-3">
+          {(['athlete', 'coach'] as const).map(m => (
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              className={`flex-1 py-3 px-4 rounded-lg border text-left transition-all duration-200 ${
+                mode === m
+                  ? 'border-accent bg-accent-dim'
+                  : 'border-border-1 hover:border-border-2'
+              }`}
+            >
+              <span className="text-[12px] font-medium text-text-1 block">
+                {m === 'athlete' ? 'Atleta' : 'Coach'}
+              </span>
+              <span className="text-[10px] text-text-3 mt-0.5 block">
+                {m === 'athlete' ? 'Explicaciones progresivas' : 'Datos tecnicos, vista equipo'}
+              </span>
+            </button>
+          ))}
         </div>
-      </motion.div>
+      </div>
 
-      {/* Theme toggle */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="bg-bg-card border border-border-subtle rounded-xl p-5 space-y-4"
-      >
-        <h2 className="text-sm font-semibold text-text-primary">Tema</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => setTheme('dark')}
-            className={`p-4 rounded-xl border-2 text-left transition-all ${
-              theme === 'dark'
-                ? 'border-accent bg-accent/10'
-                : 'border-border-subtle hover:border-text-muted'
-            }`}
-          >
-            <p className="text-sm font-semibold text-text-primary">Oscuro</p>
-            <p className="text-xs text-text-muted">Ideal para entrenamientos tempranos o nocturnos</p>
-          </button>
-          <button
-            onClick={() => setTheme('light')}
-            className={`p-4 rounded-xl border-2 text-left transition-all ${
-              theme === 'light'
-                ? 'border-accent bg-accent/10'
-                : 'border-border-subtle hover:border-text-muted'
-            }`}
-          >
-            <p className="text-sm font-semibold text-text-primary">Claro</p>
-            <p className="text-xs text-text-muted">Mejor visibilidad en exteriores</p>
-          </button>
+      {/* Theme */}
+      <div className="py-6 border-b border-border-1">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
+          Tema
+        </span>
+        <div className="flex gap-3">
+          {(['dark', 'light'] as const).map(t => (
+            <button
+              key={t}
+              onClick={() => setTheme(t)}
+              className={`flex-1 py-3 px-4 rounded-lg border text-left transition-all duration-200 ${
+                theme === t
+                  ? 'border-accent bg-accent-dim'
+                  : 'border-border-1 hover:border-border-2'
+              }`}
+            >
+              <span className="text-[12px] font-medium text-text-1 block">
+                {t === 'dark' ? 'Oscuro' : 'Claro'}
+              </span>
+              <span className="text-[10px] text-text-3 mt-0.5 block">
+                {t === 'dark' ? 'Ideal para sesiones tempranas' : 'Mejor visibilidad exterior'}
+              </span>
+            </button>
+          ))}
         </div>
-      </motion.div>
+      </div>
 
       {/* Profile */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.15 }}
-        className="bg-bg-card border border-border-subtle rounded-xl p-5 space-y-4"
-      >
-        <h2 className="text-sm font-semibold text-text-primary">Perfil</h2>
-        <div className="grid grid-cols-2 gap-4">
+      <div className="py-6 border-b border-border-1">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
+          Perfil
+        </span>
+        <div className="grid grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="text-xs text-text-muted block mb-1">Peso (kg)</label>
+            <label className="text-[10px] text-text-3 block mb-1.5">Peso (kg)</label>
             <input
               type="number"
               value={weight}
               onChange={e => setWeight(e.target.value)}
-              className="w-full bg-bg-primary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none transition-colors"
+              className="w-full bg-surface-1 border border-border-1 rounded-lg px-3 py-2 text-[12px] font-data text-text-1 focus:border-accent focus:outline-none transition-colors"
             />
           </div>
           <div>
-            <label className="text-xs text-text-muted block mb-1">FTP (watts)</label>
+            <label className="text-[10px] text-text-3 block mb-1.5">FTP (W)</label>
             <input
               type="number"
               value={ftp}
               onChange={e => setFtp(e.target.value)}
-              className="w-full bg-bg-primary border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none transition-colors"
+              className="w-full bg-surface-1 border border-border-1 rounded-lg px-3 py-2 text-[12px] font-data text-text-1 focus:border-accent focus:outline-none transition-colors"
             />
           </div>
         </div>
-        <button className="text-sm bg-accent text-bg-primary font-medium px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
+        <button className="text-[11px] font-medium bg-accent text-surface-0 px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
           Guardar
         </button>
-      </motion.div>
+      </div>
 
-      {/* Garmin Connect */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="bg-bg-card border border-border-subtle rounded-xl p-5 space-y-4"
-      >
-        <h2 className="text-sm font-semibold text-text-primary">Garmin Connect</h2>
-        <button className="flex items-center gap-2 text-sm bg-bg-primary border border-border-subtle rounded-lg px-4 py-2.5 hover:border-accent/50 transition-colors">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
-            <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
-            <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
-          </svg>
-          <span className="text-text-primary">Conectar Garmin</span>
+      {/* Garmin */}
+      <div className="py-6 border-b border-border-1">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
+          Garmin Connect
+        </span>
+        <button className="text-[11px] font-medium text-text-2 border border-border-1 px-4 py-2 rounded-lg hover:border-accent hover:text-accent transition-all duration-200">
+          Conectar
         </button>
-        <p className="text-xs text-text-muted">Sincroniza automaticamente tus actividades desde Garmin Connect</p>
-      </motion.div>
+        <p className="text-[10px] text-text-4 mt-2">Sincroniza actividades automaticamente</p>
+      </div>
 
-      {/* File upload */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.25 }}
-        className="bg-bg-card border border-border-subtle rounded-xl p-5 space-y-4"
-      >
-        <h2 className="text-sm font-semibold text-text-primary">Subir actividad</h2>
+      {/* Upload */}
+      <div className="py-6">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
+          Subir actividad
+        </span>
         <div
           onClick={() => fileRef.current?.click()}
-          className="border-2 border-dashed border-border-subtle rounded-xl p-8 text-center cursor-pointer hover:border-accent/50 transition-colors"
+          className="border border-dashed border-border-2 rounded-lg py-8 text-center cursor-pointer hover:border-accent/40 transition-colors duration-200"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mx-auto text-text-muted mb-2">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <p className="text-sm text-text-secondary">
-            {uploading ? 'Subiendo...' : 'Arrastra un archivo .FIT o .JSON aqui'}
+          <p className="text-[11px] text-text-3">
+            {uploading ? 'Subiendo...' : '.FIT o .JSON'}
           </p>
-          <p className="text-xs text-text-muted mt-1">o haz clic para seleccionar</p>
+          <p className="text-[10px] text-text-4 mt-1">clic para seleccionar</p>
         </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".fit,.json"
-          className="hidden"
-          onChange={handleUpload}
-        />
+        <input ref={fileRef} type="file" accept=".fit,.json" className="hidden" onChange={handleUpload} />
         {uploadResult && (
-          <p className={`text-sm ${uploadResult.includes('Error') ? 'text-negative' : 'text-positive'}`}>
+          <p className={`text-[11px] mt-2 ${uploadResult.includes('Error') ? 'text-danger' : 'text-positive'}`}>
             {uploadResult}
           </p>
         )}
-      </motion.div>
+      </div>
+
+      <div className="h-16" />
     </div>
   );
 }

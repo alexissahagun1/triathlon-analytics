@@ -10,74 +10,87 @@ interface MetricCardProps {
   unit?: string;
   layer2?: string;
   layer3?: string;
-  icon?: React.ReactNode;
-  trend?: 'up' | 'down' | 'neutral';
-  color?: string;
+  accent?: boolean;
+  severity?: 'positive' | 'warning' | 'danger' | 'neutral';
 }
 
-export default function MetricCard({ label, value, unit, layer2, layer3, icon, trend, color }: MetricCardProps) {
+export default function MetricCard({ label, value, unit, layer2, layer3, accent, severity = 'neutral' }: MetricCardProps) {
   const { mode } = useMode();
-  const [expanded, setExpanded] = useState(false);
-  const [showNerd, setShowNerd] = useState(false);
+  const [depth, setDepth] = useState(0);
 
-  const trendColor = trend === 'up' ? 'text-positive' : trend === 'down' ? 'text-negative' : 'text-text-muted';
+  const severityColor = {
+    positive: 'text-positive',
+    warning: 'text-warning',
+    danger: 'text-danger',
+    neutral: accent ? 'text-accent' : 'text-text-1',
+  }[severity];
+
+  const canExpand = mode === 'athlete' && (layer2 || layer3);
 
   return (
-    <motion.div
-      layout
-      className="bg-bg-card border border-border-subtle rounded-xl p-4 cursor-pointer hover:bg-bg-card-hover transition-colors"
-      onClick={() => mode === 'athlete' && layer2 && setExpanded(!expanded)}
+    <div
+      className={`group ${canExpand ? 'cursor-pointer' : ''}`}
+      onClick={() => {
+        if (!canExpand) return;
+        setDepth(d => (d + 1) % (layer3 ? 3 : 2));
+      }}
     >
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-medium text-text-muted uppercase tracking-wider">{label}</span>
-        {icon && <span className="text-text-muted">{icon}</span>}
-      </div>
-      <div className="flex items-baseline gap-1.5">
-        <span className={`text-2xl font-bold ${color || 'text-text-primary'}`}>{value}</span>
-        {unit && <span className="text-sm text-text-secondary">{unit}</span>}
-        {trend && (
-          <span className={`text-xs ${trendColor} ml-1`}>
-            {trend === 'up' ? '\u2191' : trend === 'down' ? '\u2193' : '\u2192'}
+      {/* Label */}
+      <div className="flex items-center gap-1.5 mb-1">
+        <span className="text-[10px] tracking-[0.1em] uppercase font-medium text-text-3">
+          {label}
+        </span>
+        {canExpand && (
+          <span className="w-3 h-3 rounded-full border border-border-2 flex items-center justify-center text-[7px] text-text-4 opacity-0 group-hover:opacity-100 transition-opacity">
+            ?
           </span>
         )}
       </div>
 
+      {/* Value */}
+      <div className="flex items-baseline gap-1">
+        <span className={`text-xl font-semibold font-data tracking-tight ${severityColor}`}>
+          {value}
+        </span>
+        {unit && (
+          <span className="text-[10px] font-medium text-text-3 tracking-wide uppercase">{unit}</span>
+        )}
+      </div>
+
+      {/* Layer 2 — friendly explanation */}
       <AnimatePresence>
-        {expanded && mode === 'athlete' && layer2 && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
+        {depth >= 1 && layer2 && (
+          <motion.p
+            initial={{ height: 0, opacity: 0, marginTop: 0 }}
+            animate={{ height: 'auto', opacity: 1, marginTop: 8 }}
+            exit={{ height: 0, opacity: 0, marginTop: 0 }}
+            transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+            className="text-[11px] leading-relaxed text-text-2 overflow-hidden"
           >
-            <p className="text-sm text-text-secondary mt-3 pt-3 border-t border-border-subtle leading-relaxed">
-              {layer2}
-            </p>
-            {layer3 && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setShowNerd(!showNerd); }}
-                className="text-xs text-accent mt-2 hover:underline"
-              >
-                {showNerd ? 'Ocultar datos' : 'Ver datos crudos'}
-              </button>
-            )}
-            {showNerd && layer3 && (
-              <motion.pre
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-xs text-text-muted mt-2 font-mono bg-bg-primary rounded-lg p-3 overflow-x-auto"
-              >
-                {layer3}
-              </motion.pre>
-            )}
-          </motion.div>
+            {layer2}
+          </motion.p>
         )}
       </AnimatePresence>
 
+      {/* Layer 3 — raw data */}
+      <AnimatePresence>
+        {depth >= 2 && layer3 && (
+          <motion.pre
+            initial={{ height: 0, opacity: 0, marginTop: 0 }}
+            animate={{ height: 'auto', opacity: 1, marginTop: 6 }}
+            exit={{ height: 0, opacity: 0, marginTop: 0 }}
+            transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+            className="text-[9px] font-data text-text-3 bg-surface-1 rounded px-2 py-1.5 overflow-x-auto overflow-hidden"
+          >
+            {layer3}
+          </motion.pre>
+        )}
+      </AnimatePresence>
+
+      {/* Coach tooltip */}
       {mode === 'coach' && layer2 && (
-        <p className="text-xs text-text-muted mt-1 truncate" title={layer2}>{layer2}</p>
+        <p className="text-[9px] text-text-4 mt-0.5 truncate">{layer2.slice(0, 60)}...</p>
       )}
-    </motion.div>
+    </div>
   );
 }

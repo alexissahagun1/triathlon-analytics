@@ -8,31 +8,19 @@ interface Activity {
   startTime: string;
 }
 
-interface ActivityCalendarProps {
-  activities: Activity[];
-  month?: Date;
-}
+const sportDot: Record<string, string> = { swim: 'bg-ch-swim', bike: 'bg-ch-bike', run: 'bg-ch-run' };
+const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-const sportDotColors: Record<string, string> = {
-  swim: 'bg-swim',
-  bike: 'bg-bike',
-  run: 'bg-run',
-};
-
-const dayNames = ['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom'];
-
-export default function ActivityCalendar({ activities, month = new Date() }: ActivityCalendarProps) {
-  const { days, startOffset } = useMemo(() => {
-    const year = month.getFullYear();
+export default function ActivityCalendar({ activities, month = new Date() }: { activities: Activity[]; month?: Date }) {
+  const { totalDays, offset } = useMemo(() => {
+    const y = month.getFullYear();
     const m = month.getMonth();
-    const totalDays = new Date(year, m + 1, 0).getDate();
-    const firstDayOfWeek = new Date(year, m, 1).getDay();
-    // Convert Sunday=0 to Monday=0 start
-    const offset = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1;
-    return { days: totalDays, startOffset: offset };
+    const total = new Date(y, m + 1, 0).getDate();
+    const first = new Date(y, m, 1).getDay();
+    return { totalDays: total, offset: first === 0 ? 6 : first - 1 };
   }, [month]);
 
-  const activityByDay = useMemo(() => {
+  const byDay = useMemo(() => {
     const map = new Map<number, string[]>();
     for (const act of activities) {
       const d = new Date(act.startTime);
@@ -46,71 +34,45 @@ export default function ActivityCalendar({ activities, month = new Date() }: Act
   }, [activities, month]);
 
   const today = new Date();
-  const isCurrentMonth = today.getMonth() === month.getMonth() && today.getFullYear() === month.getFullYear();
+  const isCurrent = today.getMonth() === month.getMonth() && today.getFullYear() === month.getFullYear();
 
   return (
-    <div className="bg-bg-card border border-border-subtle rounded-xl p-4">
-      <h2 className="text-sm font-semibold text-text-primary mb-3">
+    <div>
+      <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-3">
         {month.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
-      </h2>
+      </span>
 
-      {/* Day names header */}
-      <div className="grid grid-cols-7 gap-1 mb-1">
-        {dayNames.map(d => (
-          <div key={d} className="text-[10px] text-text-muted text-center font-medium">
-            {d}
-          </div>
-        ))}
-      </div>
-
-      {/* Days grid */}
-      <div className="grid grid-cols-7 gap-1">
-        {/* Empty cells for offset */}
-        {[...Array(startOffset)].map((_, i) => (
-          <div key={`empty-${i}`} className="h-9" />
+      <div className="grid grid-cols-7 gap-0.5">
+        {days.map(d => (
+          <div key={d} className="text-[8px] font-data text-text-4 text-center pb-1">{d}</div>
         ))}
 
-        {/* Day cells */}
-        {[...Array(days)].map((_, i) => {
+        {[...Array(offset)].map((_, i) => <div key={`e${i}`} />)}
+
+        {[...Array(totalDays)].map((_, i) => {
           const day = i + 1;
-          const sports = activityByDay.get(day) || [];
-          const isToday = isCurrentMonth && today.getDate() === day;
+          const sports = byDay.get(day) || [];
+          const isToday = isCurrent && today.getDate() === day;
 
           return (
             <div
               key={day}
-              className={`h-9 rounded-lg flex flex-col items-center justify-center gap-0.5 text-xs transition-colors ${
-                isToday
-                  ? 'bg-accent/20 text-accent font-bold'
-                  : sports.length > 0
-                  ? 'bg-bg-card-hover text-text-primary'
-                  : 'text-text-muted'
+              className={`h-8 rounded flex flex-col items-center justify-center gap-0.5 text-[9px] font-data transition-colors ${
+                isToday ? 'bg-accent-dim text-accent font-bold' :
+                sports.length > 0 ? 'bg-surface-2 text-text-2' : 'text-text-4'
               }`}
             >
-              <span className="text-[10px]">{day}</span>
+              {day}
               {sports.length > 0 && (
-                <div className="flex gap-0.5">
-                  {[...new Set(sports)].map(sport => (
-                    <span
-                      key={sport}
-                      className={`w-1 h-1 rounded-full ${sportDotColors[sport] || 'bg-text-muted'}`}
-                    />
+                <div className="flex gap-px">
+                  {[...new Set(sports)].map(s => (
+                    <span key={s} className={`w-1 h-1 rounded-full ${sportDot[s] || 'bg-text-4'}`} />
                   ))}
                 </div>
               )}
             </div>
           );
         })}
-      </div>
-
-      {/* Legend */}
-      <div className="flex gap-3 mt-3 pt-3 border-t border-border-subtle justify-center">
-        {Object.entries({ swim: 'Natacion', bike: 'Ciclismo', run: 'Running' }).map(([sport, label]) => (
-          <div key={sport} className="flex items-center gap-1">
-            <span className={`w-1.5 h-1.5 rounded-full ${sportDotColors[sport]}`} />
-            <span className="text-[10px] text-text-muted">{label}</span>
-          </div>
-        ))}
       </div>
     </div>
   );

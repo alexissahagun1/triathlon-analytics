@@ -1,88 +1,74 @@
 'use client';
 
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from 'recharts';
-
-interface BestEfforts {
-  [key: string]: number;
-}
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 
 interface MMPChartProps {
-  bestEfforts: BestEfforts;
+  bestEfforts: Record<string, number>;
 }
 
-const durations: { key: string; label: string; secs: number }[] = [
-  { key: '5s', label: '5s', secs: 5 },
-  { key: '10s', label: '10s', secs: 10 },
-  { key: '30s', label: '30s', secs: 30 },
-  { key: '1min', label: '1min', secs: 60 },
-  { key: '5min', label: '5min', secs: 300 },
-  { key: '10min', label: '10min', secs: 600 },
-  { key: '20min', label: '20min', secs: 1200 },
-  { key: '30min', label: '30min', secs: 1800 },
-  { key: '60min', label: '60min', secs: 3600 },
-  { key: '90min', label: '90min', secs: 5400 },
+const durations = [
+  { key: '5s', label: '5s' }, { key: '10s', label: '10s' }, { key: '30s', label: '30s' },
+  { key: '1min', label: '1\u2032' }, { key: '5min', label: '5\u2032' }, { key: '10min', label: '10\u2032' },
+  { key: '20min', label: '20\u2032' }, { key: '30min', label: '30\u2032' }, { key: '60min', label: '60\u2032' },
+  { key: '90min', label: '90\u2032' },
 ];
 
 export default function MMPChart({ bestEfforts }: MMPChartProps) {
-  const data = durations
-    .filter(d => bestEfforts[d.key])
-    .map(d => ({
-      label: d.label,
-      watts: bestEfforts[d.key],
-      secs: d.secs,
-    }));
+  const data = durations.filter(d => bestEfforts[d.key]).map(d => ({
+    label: d.label,
+    watts: bestEfforts[d.key],
+  }));
+
+  // Key efforts inline
+  const highlights = ['1min', '5min', '20min', '60min'];
 
   return (
-    <div className="bg-bg-card border border-border-subtle rounded-xl p-4">
-      <h2 className="text-sm font-semibold text-text-primary mb-4">Mejores esfuerzos (MMP)</h2>
-
-      {/* Quick reference */}
-      <div className="flex flex-wrap gap-3 mb-4">
-        {data.filter((_, i) => [3, 4, 6, 8].includes(i)).map(d => (
-          <div key={d.label} className="text-center">
-            <p className="text-xs text-text-muted">{d.label}</p>
-            <p className="text-sm font-bold text-accent">{d.watts}W</p>
-          </div>
-        ))}
+    <div>
+      {/* Inline key values */}
+      <div className="flex gap-6 mb-4">
+        {highlights.map(k => {
+          const d = durations.find(x => x.key === k);
+          if (!d || !bestEfforts[k]) return null;
+          return (
+            <div key={k}>
+              <span className="text-[9px] font-data text-text-4 block">{d.label}</span>
+              <span className="text-[14px] font-data font-semibold text-accent">{bestEfforts[k]}W</span>
+            </div>
+          );
+        })}
       </div>
 
-      <div className="h-48">
+      <div className="h-44">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data}>
+          <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+              tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+              tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
               axisLine={false}
               tickLine={false}
-              width={40}
+              width={36}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '8px',
-                fontSize: '12px',
+                backgroundColor: 'var(--surface-2)',
+                border: '1px solid var(--border-2)',
+                borderRadius: '4px',
+                fontSize: '10px',
+                fontFamily: 'var(--font-data)',
               }}
-              formatter={(value: number) => [`${value}W`, 'Potencia']}
+              formatter={(value: any) => [`${value}W`, 'Potencia']}
             />
             <Area
               dataKey="watts"
-              fill="#00D4FF"
-              fillOpacity={0.15}
-              stroke="#00D4FF"
-              strokeWidth={2}
+              fill="var(--ch-power)"
+              fillOpacity={0.08}
+              stroke="var(--ch-power)"
+              strokeWidth={1.5}
             />
           </AreaChart>
         </ResponsiveContainer>

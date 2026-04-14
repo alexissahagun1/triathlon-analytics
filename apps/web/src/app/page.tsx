@@ -15,128 +15,132 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchTeamOverview()
-      .then(d => {
-        if (d.athletes && d.athletes.length > 0) setData(d);
-      })
+      .then(d => { if (d.athletes?.length > 0) setData(d); })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
-  const flaggedAthletes = data.athletes.filter(a => a.injuryRiskLevel === 'high' || a.injuryRiskLevel === 'very_high');
+  const flagged = data.athletes.filter(a => a.redFlags.length > 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* Welcome header */}
+    <div className="max-w-[1400px] mx-auto px-5 sm:px-8">
+      {/* Page header */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="space-y-1"
+        transition={{ duration: 0.4 }}
+        className="pt-8 pb-6 sm:pt-12 sm:pb-8 border-b border-border-1"
       >
-        <h1 className="text-2xl font-bold text-text-primary">
-          {mode === 'coach' ? 'Panel del equipo' : 'Tu resumen'}
+        <h1 className="text-[28px] sm:text-[36px] font-light tracking-tight text-text-1 leading-none">
+          {mode === 'coach' ? 'Equipo' : 'Tu semana'}
         </h1>
-        <p className="text-sm text-text-secondary">
+        <p className="mt-2 text-[13px] text-text-3">
           {mode === 'coach'
-            ? `${data.count} atletas${flaggedAthletes.length > 0 ? ` \u2022 ${flaggedAthletes.length} necesitan atenci\u00f3n` : ''}`
-            : 'Tu actividad reciente y estado de forma'
+            ? `${data.count} atletas${flagged.length > 0 ? ` \u2014 ${flagged.length} con alertas` : ''}`
+            : 'Resumen de actividad y estado de forma'
           }
         </p>
       </motion.div>
 
-      {/* Coach mode: alerts bar */}
-      {mode === 'coach' && flaggedAthletes.length > 0 && (
+      {/* Coach: flagged athletes strip */}
+      {mode === 'coach' && flagged.length > 0 && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="bg-negative/10 border border-negative/20 rounded-xl p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="py-4 border-b border-border-1 flex items-center gap-2 overflow-x-auto"
         >
-          <h2 className="text-sm font-semibold text-negative mb-2">Requieren atenci&oacute;n</h2>
-          <div className="flex flex-wrap gap-2">
-            {flaggedAthletes.map(a => (
-              <Link
-                key={a.id}
-                href={`/athlete/${a.id}`}
-                className="flex items-center gap-2 bg-negative/10 rounded-lg px-3 py-1.5 text-sm text-negative hover:bg-negative/20 transition-colors"
-              >
-                <span className="font-medium">{a.name}</span>
-                <span className="text-xs opacity-75">
-                  {a.redFlags.join(' \u2022 ')}
-                </span>
-              </Link>
-            ))}
-          </div>
+          <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-danger shrink-0">
+            Atencion
+          </span>
+          {flagged.map(a => (
+            <Link
+              key={a.id}
+              href={`/athlete/${a.id}`}
+              className="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-md bg-danger-dim text-danger hover:bg-danger/20 transition-colors duration-150"
+            >
+              <span className="text-[11px] font-medium">{a.name.split(' ')[0]}</span>
+              <span className="text-[9px] font-data opacity-70">{a.redFlags[0]}</span>
+            </Link>
+          ))}
         </motion.div>
       )}
 
-      {/* Athlete grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="bg-bg-card border border-border-subtle rounded-xl p-4 animate-pulse">
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="w-9 h-9 rounded-full bg-border-subtle" />
-                <div className="space-y-1.5">
-                  <div className="w-24 h-3 bg-border-subtle rounded" />
-                  <div className="w-16 h-2 bg-border-subtle rounded" />
+      {/* Main content */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15, duration: 0.4 }}
+        className="py-6"
+      >
+        {loading ? (
+          <div className="space-y-px">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-14 border-b border-border-1 animate-pulse">
+                <div className="flex items-center gap-3 px-5 py-3">
+                  <div className="w-7 h-7 rounded-md bg-surface-2" />
+                  <div className="flex-1 space-y-1">
+                    <div className="w-28 h-3 bg-surface-2 rounded" />
+                    <div className="w-16 h-2 bg-surface-2 rounded" />
+                  </div>
                 </div>
               </div>
-              <div className="grid grid-cols-4 gap-2">
-                {[...Array(4)].map((_, j) => (
-                  <div key={j} className="h-8 bg-border-subtle rounded" />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <AthleteGrid athletes={data.athletes} />
-      )}
+            ))}
+          </div>
+        ) : (
+          <AthleteGrid athletes={data.athletes} />
+        )}
+      </motion.div>
 
-      {/* Athlete mode: personal quick actions */}
-      {mode === 'athlete' && (
+      {/* Athlete mode: quick links */}
+      {mode === 'athlete' && !loading && (
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="pb-12 pt-4 border-t border-border-1 flex flex-col sm:flex-row gap-4"
         >
           <Link
             href="/activity/demo-1"
-            className="bg-bg-card border border-border-subtle rounded-xl p-5 hover:bg-bg-card-hover hover:border-accent/30 transition-all group"
+            className="group flex-1 flex items-center gap-4 py-4 sm:py-0"
           >
-            <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-accent">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-              </svg>
+            <span className="text-[10px] tracking-[0.12em] uppercase font-semibold text-text-4 group-hover:text-accent transition-colors duration-200">
+              01
+            </span>
+            <div>
+              <p className="text-[13px] font-medium text-text-2 group-hover:text-text-1 transition-colors duration-200">
+                Ultima actividad
+              </p>
+              <p className="text-[11px] text-text-4 font-data">97km / 4h06m / 237W NP</p>
             </div>
-            <p className="font-semibold text-sm text-text-primary group-hover:text-accent transition-colors">
-              Ultima actividad
-            </p>
-            <p className="text-xs text-text-muted mt-0.5">97km ride - Ayer</p>
           </Link>
           <Link
             href="/athlete/a1"
-            className="bg-bg-card border border-border-subtle rounded-xl p-5 hover:bg-bg-card-hover hover:border-accent/30 transition-all group"
+            className="group flex-1 flex items-center gap-4 py-4 sm:py-0 sm:border-l border-border-1 sm:pl-4"
           >
-            <div className="w-10 h-10 rounded-lg bg-positive/10 flex items-center justify-center mb-3">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-positive">
-                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
-              </svg>
+            <span className="text-[10px] tracking-[0.12em] uppercase font-semibold text-text-4 group-hover:text-accent transition-colors duration-200">
+              02
+            </span>
+            <div>
+              <p className="text-[13px] font-medium text-text-2 group-hover:text-text-1 transition-colors duration-200">
+                Mi perfil
+              </p>
+              <p className="text-[11px] text-text-4 font-data">CTL 82 / TSB -13 / 5 ses.</p>
             </div>
-            <p className="font-semibold text-sm text-text-primary group-hover:text-accent transition-colors">Mi perfil</p>
-            <p className="text-xs text-text-muted mt-0.5">CTL 82 - TSB -13</p>
           </Link>
           <Link
             href="/settings"
-            className="bg-bg-card border border-border-subtle rounded-xl p-5 hover:bg-bg-card-hover hover:border-accent/30 transition-all group"
+            className="group flex-1 flex items-center gap-4 py-4 sm:py-0 sm:border-l border-border-1 sm:pl-4"
           >
-            <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center mb-3">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-warning">
-                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
-              </svg>
+            <span className="text-[10px] tracking-[0.12em] uppercase font-semibold text-text-4 group-hover:text-accent transition-colors duration-200">
+              03
+            </span>
+            <div>
+              <p className="text-[13px] font-medium text-text-2 group-hover:text-text-1 transition-colors duration-200">
+                Ajustes
+              </p>
+              <p className="text-[11px] text-text-4">Zonas, FTP, tema</p>
             </div>
-            <p className="font-semibold text-sm text-text-primary group-hover:text-accent transition-colors">Ajustes</p>
-            <p className="text-xs text-text-muted mt-0.5">Zonas, FTP, tema</p>
           </Link>
         </motion.div>
       )}

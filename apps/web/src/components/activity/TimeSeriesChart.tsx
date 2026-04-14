@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -21,7 +20,6 @@ interface Sample {
   cad: number;
   alt: number;
   temp: number;
-  kph: number;
   [key: string]: number;
 }
 
@@ -32,18 +30,17 @@ interface TimeSeriesChartProps {
 }
 
 const channels = [
-  { key: 'watts', label: 'Potencia', color: '#00D4FF', unit: 'W' },
-  { key: 'hr', label: 'FC', color: '#F43F5E', unit: 'bpm' },
-  { key: 'cad', label: 'Cadencia', color: '#F59E0B', unit: 'rpm' },
-  { key: 'alt', label: 'Altitud', color: '#10B981', unit: 'm', isArea: true },
-  { key: 'temp', label: 'Temp', color: '#8B5CF6', unit: 'C' },
+  { key: 'watts', label: 'Potencia', color: 'var(--ch-power)', unit: 'W' },
+  { key: 'hr', label: 'FC', color: 'var(--ch-hr)', unit: 'bpm' },
+  { key: 'cad', label: 'Cadencia', color: 'var(--ch-cadence)', unit: 'rpm' },
+  { key: 'alt', label: 'Altitud', color: 'var(--ch-elevation)', unit: 'm', area: true },
+  { key: 'temp', label: 'Temp', color: 'var(--ch-temp)', unit: '\u00b0C' },
 ];
 
-function formatTime(secs: number): string {
+function fmtTime(secs: number): string {
   const h = Math.floor(secs / 3600);
   const m = Math.floor((secs % 3600) / 60);
-  if (h > 0) return `${h}:${m.toString().padStart(2, '0')}`;
-  return `${m}m`;
+  return h > 0 ? `${h}:${m.toString().padStart(2, '0')}` : `${m}m`;
 }
 
 export default function TimeSeriesChart({ samples, laps, onHover }: TimeSeriesChartProps) {
@@ -52,33 +49,29 @@ export default function TimeSeriesChart({ samples, laps, onHover }: TimeSeriesCh
   const toggle = (key: string) => {
     setActive(prev => {
       const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
+      next.has(key) ? next.delete(key) : next.add(key);
       return next;
     });
   };
 
-  const data = useMemo(() => samples.map(s => ({
-    ...s,
-    time: formatTime(s.secs),
-  })), [samples]);
-
+  const data = useMemo(() => samples, [samples]);
   const activeChannels = channels.filter(c => active.has(c.key));
 
   return (
-    <div className="bg-bg-card border border-border-subtle rounded-xl p-4">
-      {/* Channel toggles */}
-      <div className="flex flex-wrap gap-2 mb-4">
+    <div>
+      {/* Channel selector — inline text toggles, not chunky chips */}
+      <div className="flex items-center gap-3 mb-3">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4">Canales</span>
         {channels.map(c => (
           <button
             key={c.key}
             onClick={() => toggle(c.key)}
-            className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-all ${
+            className={`text-[10px] font-medium transition-all duration-200 ${
               active.has(c.key)
-                ? 'border-transparent text-bg-primary'
-                : 'border-border-subtle text-text-muted hover:text-text-secondary'
+                ? 'font-semibold'
+                : 'text-text-4 hover:text-text-3'
             }`}
-            style={active.has(c.key) ? { backgroundColor: c.color } : {}}
+            style={active.has(c.key) ? { color: c.color } : {}}
           >
             {c.label}
           </button>
@@ -86,23 +79,23 @@ export default function TimeSeriesChart({ samples, laps, onHover }: TimeSeriesCh
       </div>
 
       {/* Chart */}
-      <div className="h-64 sm:h-80">
+      <div className="h-56 sm:h-72">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={data}
-            onMouseMove={(e) => {
-              if (e?.activePayload?.[0] && onHover) {
-                onHover(e.activePayload[0].payload.secs);
-              }
+            margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
+            onMouseMove={(e: any) => {
+              if (e?.activePayload?.[0] && onHover) onHover(e.activePayload[0].payload.secs);
             }}
             onMouseLeave={() => onHover?.(null)}
           >
             <XAxis
               dataKey="secs"
-              tickFormatter={formatTime}
-              tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+              tickFormatter={fmtTime}
+              tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
               axisLine={false}
               tickLine={false}
+              interval="preserveStartEnd"
             />
 
             {activeChannels.map((c, i) => (
@@ -110,50 +103,51 @@ export default function TimeSeriesChart({ samples, laps, onHover }: TimeSeriesCh
                 key={c.key}
                 yAxisId={c.key}
                 orientation={i % 2 === 0 ? 'left' : 'right'}
-                tick={{ fontSize: 10, fill: c.color }}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: c.color }}
                 axisLine={false}
                 tickLine={false}
-                width={40}
+                width={36}
                 hide={i >= 2}
               />
             ))}
 
             <Tooltip
               contentStyle={{
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '8px',
-                fontSize: '12px',
+                backgroundColor: 'var(--surface-2)',
+                border: '1px solid var(--border-2)',
+                borderRadius: '4px',
+                fontSize: '10px',
+                fontFamily: 'var(--font-data)',
+                padding: '6px 10px',
               }}
-              labelFormatter={(val) => formatTime(val as number)}
-              formatter={(value: number, name: string) => {
+              labelFormatter={(v: any) => fmtTime(v as number)}
+              formatter={(value: any, name: any) => {
                 const ch = channels.find(c => c.key === name);
                 return [`${Math.round(value)} ${ch?.unit || ''}`, ch?.label || name];
               }}
             />
 
-            {/* Lap lines */}
             {laps?.map((lap, i) => (
               <ReferenceLine
                 key={i}
                 x={lap.startSecs}
                 yAxisId={activeChannels[0]?.key || 'watts'}
-                stroke="var(--border-subtle)"
-                strokeDasharray="3 3"
-                label={{ value: lap.name, fontSize: 9, fill: 'var(--text-muted)' }}
+                stroke="var(--border-2)"
+                strokeDasharray="2 4"
               />
             ))}
 
             {activeChannels.map(c =>
-              c.isArea ? (
+              c.area ? (
                 <Area
                   key={c.key}
                   yAxisId={c.key}
                   dataKey={c.key}
                   fill={c.color}
-                  fillOpacity={0.1}
+                  fillOpacity={0.06}
                   stroke={c.color}
                   strokeWidth={1}
+                  strokeOpacity={0.4}
                   dot={false}
                   isAnimationActive={false}
                 />
@@ -163,7 +157,7 @@ export default function TimeSeriesChart({ samples, laps, onHover }: TimeSeriesCh
                   yAxisId={c.key}
                   dataKey={c.key}
                   stroke={c.color}
-                  strokeWidth={1.5}
+                  strokeWidth={1.2}
                   dot={false}
                   isAnimationActive={false}
                 />
@@ -172,10 +166,10 @@ export default function TimeSeriesChart({ samples, laps, onHover }: TimeSeriesCh
 
             <Brush
               dataKey="secs"
-              height={20}
-              stroke="var(--border-subtle)"
-              fill="var(--bg-primary)"
-              tickFormatter={formatTime}
+              height={16}
+              stroke="var(--border-2)"
+              fill="var(--surface-1)"
+              tickFormatter={fmtTime}
             />
           </ComposedChart>
         </ResponsiveContainer>

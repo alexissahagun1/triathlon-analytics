@@ -11,66 +11,53 @@ interface Activity {
   distanceKm: number;
 }
 
-const sportColors: Record<string, string> = {
-  swim: 'bg-swim',
-  bike: 'bg-bike',
-  run: 'bg-run',
-};
+const sportDot: Record<string, string> = { swim: 'bg-ch-swim', bike: 'bg-ch-bike', run: 'bg-ch-run' };
+const sportLabel: Record<string, string> = { swim: 'Natacion', bike: 'Ciclismo', run: 'Running' };
 
-const sportLabels: Record<string, string> = {
-  swim: 'Natacion',
-  bike: 'Ciclismo',
-  run: 'Running',
-};
-
-function formatDuration(secs: number): string {
-  const h = Math.floor(secs / 3600);
-  const m = Math.floor((secs % 3600) / 60);
-  return h > 0 ? `${h}h${m.toString().padStart(2, '0')}m` : `${m}m`;
+function fmt(s: number): string {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${h}h${m.toString().padStart(2, '0')}` : `${m}m`;
 }
 
 export default function ActivityList({ activities }: { activities: Activity[] }) {
-  if (!activities || activities.length === 0) {
-    return (
-      <div className="bg-bg-card border border-border-subtle rounded-xl p-8 text-center">
-        <p className="text-sm text-text-muted">Sin actividades registradas</p>
-      </div>
-    );
+  if (!activities?.length) {
+    return <p className="text-[11px] text-text-4 py-4">Sin actividades</p>;
   }
 
   return (
-    <div className="space-y-2">
-      <h2 className="text-sm font-semibold text-text-primary mb-3">Actividades recientes</h2>
-      {activities.map((act, i) => {
-        const date = new Date(act.startTime);
-        return (
-          <motion.div
-            key={act.id}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.03 }}
-          >
-            <Link
-              href={`/activity/${act.id}`}
-              className="flex items-center gap-3 bg-bg-card border border-border-subtle rounded-lg px-4 py-3 hover:bg-bg-card-hover hover:border-accent/30 transition-all group"
+    <div>
+      <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-3">
+        Actividades recientes
+      </span>
+      <div className="border border-border-1 rounded-lg overflow-hidden">
+        {activities.map((act, i) => {
+          const d = new Date(act.startTime);
+          return (
+            <motion.div
+              key={act.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: i * 0.03 }}
             >
-              <span className={`w-2 h-2 rounded-full ${sportColors[act.sport] || 'bg-text-muted'}`} />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors truncate">
-                  {sportLabels[act.sport] || act.sport}
-                </p>
-                <p className="text-xs text-text-muted">
-                  {date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
-                </p>
-              </div>
-              <div className="flex gap-4 text-xs text-text-secondary">
-                <span>{act.distanceKm.toFixed(1)}km</span>
-                <span>{formatDuration(act.durationSecs)}</span>
-              </div>
-            </Link>
-          </motion.div>
-        );
-      })}
+              <Link
+                href={`/activity/${act.id}`}
+                className="flex items-center gap-3 px-4 py-2.5 border-b border-border-1 last:border-b-0 hover:bg-surface-1/40 transition-colors duration-150 group"
+              >
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${sportDot[act.sport] || 'bg-text-4'}`} />
+                <span className="text-[12px] font-medium text-text-2 group-hover:text-text-1 transition-colors flex-1 truncate">
+                  {sportLabel[act.sport] || act.sport}
+                </span>
+                <span className="text-[10px] font-data text-text-4">
+                  {d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
+                </span>
+                <span className="text-[10px] font-data text-text-3">{act.distanceKm.toFixed(1)}km</span>
+                <span className="text-[10px] font-data text-text-4">{fmt(act.durationSecs)}</span>
+              </Link>
+            </motion.div>
+          );
+        })}
+      </div>
     </div>
   );
 }

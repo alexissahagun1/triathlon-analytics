@@ -2,7 +2,7 @@
 
 import { useState, useEffect, use } from 'react';
 import { motion } from 'framer-motion';
-import { fetchAthlete, fetchAthleteActivities } from '@/lib/api';
+import { fetchAthlete } from '@/lib/api';
 import { mockTeamOverview } from '@/lib/mock-data';
 import ProfileHeader from '@/components/athlete/ProfileHeader';
 import ActivityList from '@/components/athlete/ActivityList';
@@ -23,33 +23,22 @@ const mockActivities = [
 export default function AthletePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [athlete, setAthlete] = useState<{
-    name: string;
-    weightKg: number;
-    ftp: number | null;
-    team?: { name: string };
-    activities: typeof mockActivities;
+    name: string; weightKg: number; ftp: number | null;
+    team?: { name: string }; activities: typeof mockActivities;
     latestMetrics?: string | null;
   } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Try fetching from API first
     fetchAthlete(id)
       .then(d => setAthlete(d))
       .catch(() => {
-        // Fall back to mock data
         const mock = mockTeamOverview.athletes.find(a => a.id === id);
         if (mock) {
           setAthlete({
-            name: mock.name,
-            weightKg: mock.weightKg,
-            ftp: mock.ftp,
+            name: mock.name, weightKg: mock.weightKg, ftp: mock.ftp,
             activities: mockActivities,
-            latestMetrics: JSON.stringify({
-              ctl: mock.ctl,
-              atl: mock.atl,
-              tsb: mock.tsb,
-            }),
+            latestMetrics: JSON.stringify({ ctl: mock.ctl, atl: mock.atl, tsb: mock.tsb }),
           });
         }
       })
@@ -58,22 +47,17 @@ export default function AthletePage({ params }: { params: Promise<{ id: string }
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4">
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="bg-bg-card border border-border-subtle rounded-xl p-6 animate-pulse">
-            <div className="h-4 bg-border-subtle rounded w-1/3 mb-3" />
-            <div className="h-20 bg-border-subtle rounded" />
-          </div>
-        ))}
+      <div className="max-w-[1100px] mx-auto px-5 sm:px-8 py-12 space-y-6">
+        {[...Array(3)].map((_, i) => <div key={i} className="h-20 bg-surface-1 rounded animate-pulse" />)}
       </div>
     );
   }
 
   if (!athlete) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-20 text-center">
-        <p className="text-text-muted">Atleta no encontrado</p>
-        <Link href="/" className="text-accent text-sm mt-2 inline-block hover:underline">Volver al dashboard</Link>
+      <div className="max-w-[1100px] mx-auto px-5 sm:px-8 py-20 text-center">
+        <p className="text-text-3 text-[13px]">Atleta no encontrado</p>
+        <Link href="/" className="text-accent text-[12px] mt-2 inline-block hover:underline">Volver</Link>
       </div>
     );
   }
@@ -82,46 +66,56 @@ export default function AthletePage({ params }: { params: Promise<{ id: string }
   const activities = athlete.activities?.length > 0 ? athlete.activities : mockActivities;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div className="max-w-[1100px] mx-auto px-5 sm:px-8">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-text-muted">
-        <Link href="/" className="hover:text-accent transition-colors">Dashboard</Link>
-        <span>/</span>
-        <span>{athlete.name}</span>
+      <div className="pt-8 sm:pt-12 pb-2">
+        <div className="flex items-center gap-2 text-[10px] tracking-[0.1em] uppercase text-text-4 mb-6">
+          <Link href="/" className="hover:text-accent transition-colors duration-200">Equipo</Link>
+          <span>/</span>
+          <span>{athlete.name.split(' ')[0]}</span>
+        </div>
       </div>
 
-      {/* Profile Header */}
-      <ProfileHeader
-        name={athlete.name}
-        weightKg={athlete.weightKg}
-        ftp={athlete.ftp}
-        ctl={metrics.ctl}
-        atl={metrics.atl}
-        tsb={metrics.tsb}
-        teamName={athlete.team?.name}
-      />
+      {/* Profile header */}
+      <div className="pb-8 border-b border-border-1">
+        <ProfileHeader
+          name={athlete.name}
+          weightKg={athlete.weightKg}
+          ftp={athlete.ftp}
+          ctl={metrics.ctl}
+          atl={metrics.atl}
+          tsb={metrics.tsb}
+          teamName={athlete.team?.name}
+        />
+      </div>
 
       {/* PMC placeholder */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-bg-card border border-border-subtle rounded-xl p-6"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.1 }}
+        className="py-8 border-b border-border-1"
       >
-        <h2 className="text-sm font-semibold text-text-primary mb-3">Curva de rendimiento (PMC)</h2>
-        <div className="h-40 flex items-center justify-center border border-dashed border-border-subtle rounded-lg">
-          <p className="text-xs text-text-muted">Grafico CTL / ATL / TSB — proximamente</p>
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
+          Curva de rendimiento
+        </span>
+        <div className="h-32 border border-dashed border-border-2 rounded-lg flex items-center justify-center">
+          <span className="text-[11px] text-text-4">PMC: CTL / ATL / TSB — proximamente</span>
         </div>
       </motion.div>
 
-      {/* Calendar + Activities */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-1">
-          <ActivityCalendar activities={activities} />
-        </div>
-        <div className="lg:col-span-2">
-          <ActivityList activities={activities} />
-        </div>
-      </div>
+      {/* Calendar + Activity list */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.2 }}
+        className="py-8 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8"
+      >
+        <ActivityCalendar activities={activities} />
+        <ActivityList activities={activities} />
+      </motion.div>
+
+      <div className="h-16" />
     </div>
   );
 }

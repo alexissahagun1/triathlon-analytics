@@ -1,79 +1,60 @@
 'use client';
 
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ReferenceLine,
-} from 'recharts';
+import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts';
 
 interface LRBalanceDynamic {
   timeSeries: Array<{ secs: number; leftPercent: number; rightPercent: number }>;
   byIntensity: Array<{ zone: string; leftPercent: number; rightPercent: number; sampleCount: number }>;
 }
 
-interface BalanceChartProps {
-  balance: LRBalanceDynamic;
-}
-
-function formatTime(secs: number): string {
+function fmtTime(secs: number): string {
   const h = Math.floor(secs / 3600);
   const m = Math.floor((secs % 3600) / 60);
   return h > 0 ? `${h}:${m.toString().padStart(2, '0')}` : `${m}m`;
 }
 
-export default function BalanceChart({ balance }: BalanceChartProps) {
-  const timeData = balance.timeSeries.map(p => ({
-    ...p,
-    time: formatTime(p.secs),
-  }));
-
+export default function BalanceChart({ balance }: { balance: LRBalanceDynamic }) {
   return (
-    <div className="bg-bg-card border border-border-subtle rounded-xl p-4 space-y-6">
-      <h2 className="text-sm font-semibold text-text-primary">Balance L/R</h2>
-
+    <div className="space-y-6">
       {/* Time series */}
       <div>
-        <h3 className="text-xs text-text-muted mb-2">A lo largo del tiempo</h3>
-        <div className="h-40">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-2">
+          Balance en el tiempo
+        </span>
+        <div className="h-36">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={timeData}>
+            <LineChart data={balance.timeSeries} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
               <XAxis
                 dataKey="secs"
-                tickFormatter={formatTime}
-                tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+                tickFormatter={fmtTime}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
                 domain={[45, 55]}
-                tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
                 axisLine={false}
                 tickLine={false}
-                width={30}
-                unit="%"
+                width={28}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: 'var(--bg-card)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: '8px',
-                  fontSize: '12px',
+                  backgroundColor: 'var(--surface-2)',
+                  border: '1px solid var(--border-2)',
+                  borderRadius: '4px',
+                  fontSize: '10px',
+                  fontFamily: 'var(--font-data)',
                 }}
-                labelFormatter={(val) => formatTime(val as number)}
+                labelFormatter={(v: any) => fmtTime(v as number)}
                 formatter={(value, name) => [
                   `${Number(value).toFixed(1)}%`,
-                  name === 'leftPercent' ? 'Izquierda' : 'Derecha',
+                  name === 'leftPercent' ? 'Izq' : 'Der',
                 ]}
               />
-              <ReferenceLine y={50} stroke="var(--border-subtle)" strokeDasharray="3 3" />
-              <Line dataKey="leftPercent" stroke="#3B82F6" strokeWidth={1.5} dot={false} isAnimationActive={false} />
-              <Line dataKey="rightPercent" stroke="#F59E0B" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+              <ReferenceLine y={50} stroke="var(--border-2)" strokeDasharray="2 4" />
+              <Line dataKey="leftPercent" stroke="var(--ch-cadence)" strokeWidth={1.2} dot={false} isAnimationActive={false} />
+              <Line dataKey="rightPercent" stroke="var(--ch-speed)" strokeWidth={1.2} dot={false} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -81,41 +62,43 @@ export default function BalanceChart({ balance }: BalanceChartProps) {
 
       {/* By intensity */}
       <div>
-        <h3 className="text-xs text-text-muted mb-2">Por intensidad</h3>
-        <div className="h-36">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-2">
+          Por intensidad
+        </span>
+        <div className="h-28">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={balance.byIntensity} layout="vertical">
+            <BarChart data={balance.byIntensity} layout="vertical" margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
               <XAxis
                 type="number"
                 domain={[44, 56]}
-                tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
                 axisLine={false}
                 tickLine={false}
-                unit="%"
               />
               <YAxis
                 type="category"
                 dataKey="zone"
-                tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
                 axisLine={false}
                 tickLine={false}
-                width={40}
+                width={36}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: 'var(--bg-card)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: '8px',
-                  fontSize: '12px',
+                  backgroundColor: 'var(--surface-2)',
+                  border: '1px solid var(--border-2)',
+                  borderRadius: '4px',
+                  fontSize: '10px',
+                  fontFamily: 'var(--font-data)',
                 }}
                 formatter={(value, name) => [
                   `${Number(value).toFixed(1)}%`,
                   name === 'leftPercent' ? 'Izq' : 'Der',
                 ]}
               />
-              <ReferenceLine x={50} stroke="var(--border-subtle)" strokeDasharray="3 3" />
-              <Bar dataKey="leftPercent" fill="#3B82F6" fillOpacity={0.8} barSize={10} />
-              <Bar dataKey="rightPercent" fill="#F59E0B" fillOpacity={0.8} barSize={10} />
+              <ReferenceLine x={50} stroke="var(--border-2)" strokeDasharray="2 4" />
+              <Bar dataKey="leftPercent" fill="var(--ch-cadence)" fillOpacity={0.7} barSize={8} radius={[2, 2, 2, 2]} />
+              <Bar dataKey="rightPercent" fill="var(--ch-speed)" fillOpacity={0.7} barSize={8} radius={[2, 2, 2, 2]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
