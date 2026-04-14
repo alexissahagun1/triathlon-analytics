@@ -15,11 +15,11 @@ const stats = [
 export default function StatsCounter() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const numberRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const underlineRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mq.matches) {
-      // Just show final values
       numberRefs.current.forEach((el, i) => {
         if (el) {
           const s = stats[i];
@@ -33,33 +33,46 @@ export default function StatsCounter() {
     const section = sectionRef.current;
     if (!section) return;
 
-    const counters = numberRefs.current;
+    const ctx = gsap.context(() => {
+      const counters = numberRefs.current;
 
-    counters.forEach((el, i) => {
-      if (!el) return;
-      const stat = stats[i];
+      counters.forEach((el, i) => {
+        if (!el) return;
+        const stat = stats[i];
 
-      const obj = { val: 0 };
-      gsap.to(obj, {
-        val: stat.value,
-        duration: 2,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 70%',
-        },
-        onUpdate: () => {
-          const formatted = stat.decimals ? obj.val.toFixed(stat.decimals) : Math.round(obj.val).toString();
-          el.textContent = `${stat.prefix}${formatted}${stat.suffix}`;
-        },
+        const obj = { val: 0 };
+        gsap.to(obj, {
+          val: stat.value,
+          duration: 2,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 70%',
+          },
+          onUpdate: () => {
+            const formatted = stat.decimals
+              ? obj.val.toFixed(stat.decimals)
+              : Math.round(obj.val).toString();
+            el.textContent = `${stat.prefix}${formatted}${stat.suffix}`;
+          },
+          onComplete: () => {
+            // Scale bounce on completion
+            gsap.fromTo(
+              el,
+              { scale: 1.08 },
+              { scale: 1, duration: 0.4, ease: 'elastic.out(1, 0.4)' }
+            );
+            // Animate underline
+            const underline = underlineRefs.current[i];
+            if (underline) {
+              underline.classList.add('visible');
+            }
+          },
+        });
       });
-    });
+    }, section);
 
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => {
-        if (t.vars.trigger === section) t.kill();
-      });
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -69,12 +82,21 @@ export default function StatsCounter() {
           {stats.map((stat, i) => (
             <div key={i}>
               <span
-                ref={(el) => { numberRefs.current[i] = el; }}
+                ref={(el) => {
+                  numberRefs.current[i] = el;
+                }}
                 className="font-data text-6xl md:text-7xl font-semibold block"
-                style={{ color: 'var(--landing-text)' }}
+                style={{ color: 'var(--landing-text)', display: 'inline-block' }}
               >
                 {stat.prefix}0{stat.suffix}
               </span>
+              <div
+                ref={(el) => {
+                  underlineRefs.current[i] = el;
+                }}
+                className="stat-underline mx-auto mt-2"
+                style={{ width: '40px' }}
+              />
               <span
                 className="font-heading text-sm tracking-widest mt-4 block"
                 style={{ color: 'var(--landing-text-secondary)' }}

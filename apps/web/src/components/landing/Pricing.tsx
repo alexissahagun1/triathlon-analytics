@@ -68,6 +68,7 @@ const tiers = [
 
 export default function Pricing() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -76,28 +77,57 @@ export default function Pricing() {
     const section = sectionRef.current;
     if (!section) return;
 
-    const cols = section.querySelectorAll('.pricing-col');
-    gsap.fromTo(
-      cols,
-      { opacity: 0, y: 30 },
-      {
-        opacity: 1,
-        y: 0,
-        stagger: 0.12,
-        duration: 0.6,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 70%',
-        },
+    const ctx = gsap.context(() => {
+      // Heading word reveal
+      if (headingRef.current) {
+        const text = headingRef.current.textContent!;
+        const words = text.split(' ');
+        headingRef.current.innerHTML = words
+          .map(
+            (w) =>
+              `<span style="display:inline-block;overflow:hidden;vertical-align:top"><span style="display:inline-block;transform:translateY(100%)">${w}</span></span>`
+          )
+          .join(' ');
+
+        const innerSpans = headingRef.current.querySelectorAll('span > span');
+        gsap.to(innerSpans, {
+          y: 0,
+          stagger: 0.06,
+          duration: 0.6,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 80%',
+          },
+        });
       }
-    );
+
+      const cols = section.querySelectorAll('.pricing-col');
+      gsap.fromTo(
+        cols,
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          stagger: 0.12,
+          duration: 0.6,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 70%',
+          },
+        }
+      );
+    }, section);
+
+    return () => ctx.revert();
   }, []);
 
   return (
     <section ref={sectionRef} className="landing-section">
       <div className="max-w-5xl mx-auto">
         <h2
+          ref={headingRef}
           className="font-heading text-3xl md:text-5xl mb-4 text-center"
           style={{ color: 'var(--landing-text)' }}
         >
@@ -114,7 +144,7 @@ export default function Pricing() {
           {tiers.map((tier, i) => (
             <div
               key={tier.name}
-              className="pricing-col p-8 md:p-10"
+              className={`pricing-col p-8 md:p-10 ${tier.highlighted ? 'pricing-highlight' : ''}`}
               style={{
                 background: tier.highlighted ? 'var(--landing-surface)' : 'var(--landing-bg)',
                 borderRight: i < 2 ? '1px solid var(--landing-border)' : 'none',
@@ -161,7 +191,7 @@ export default function Pricing() {
               </ul>
 
               <button
-                className="font-body text-sm w-full py-3 rounded-full cursor-pointer transition-opacity hover:opacity-90"
+                className={`font-body text-sm w-full py-3 rounded-full cursor-pointer transition-all hover:opacity-90 hover:scale-105 ${tier.highlighted ? 'cta-glow' : ''}`}
                 style={{
                   background: tier.highlighted ? 'var(--landing-accent)' : 'transparent',
                   color: tier.highlighted ? '#FFFFFF' : 'var(--landing-text)',
