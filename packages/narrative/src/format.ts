@@ -1,0 +1,78 @@
+import type { NarrativeAnalysis, NarrativeItem, NarrativeSection } from './types.js';
+
+/**
+ * Parse and validate the LLM response into a NarrativeAnalysis.
+ * Throws if the response is not valid JSON or doesn't match the schema.
+ */
+export function parseNarrativeResponse(raw: string): NarrativeAnalysis {
+  // Strip markdown code fences if present
+  let cleaned = raw.trim();
+  if (cleaned.startsWith('```')) {
+    cleaned = cleaned.replace(/^```(?:json)?\s*\n?/, '').replace(/\n?\s*```$/, '');
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    throw new Error(`Failed to parse narrative JSON: ${cleaned.slice(0, 200)}...`);
+  }
+
+  const analysis = parsed as NarrativeAnalysis;
+  validateNarrative(analysis);
+  return analysis;
+}
+
+function validateNarrative(data: NarrativeAnalysis): void {
+  if (!data.summary || typeof data.summary.headline !== 'string') {
+    throw new Error('Missing or invalid summary.headline');
+  }
+  if (!Array.isArray(data.sections) || data.sections.length !== 3) {
+    throw new Error(`Expected 3 sections, got ${data.sections?.length}`);
+  }
+
+  const expectedIds = ['lo-bueno', 'lo-mejorable', 'lo-peor'];
+  for (let i = 0; i < 3; i++) {
+    const section = data.sections[i];
+    if (section.id !== expectedIds[i]) {
+      throw new Error(`Section ${i} should have id "${expectedIds[i]}", got "${section.id}"`);
+    }
+    validateSection(section);
+  }
+}
+
+function validateSection(section: NarrativeSection): void {
+  if (!Array.isArray(section.items) || section.items.length === 0) {
+    throw new Error(`Section "${section.id}" has no items`);
+  }
+  for (const item of section.items) {
+    validateItem(item, section.id);
+  }
+}
+
+function validateItem(item: NarrativeItem, sectionId: string): void {
+  if (!item.id || typeof item.layer1 !== 'string') {
+    throw new Error(`Invalid item in section "${sectionId}": missing id or layer1`);
+  }
+  if (!['positive', 'neutral', 'negative'].includes(item.severity)) {
+    throw new Error(`Invalid severity "${item.severity}" in item "${item.id}"`);
+  }
+  if (typeof item.layer2 !== 'object' || item.layer2 === null) {
+    throw new Error(`Invalid layer2 in item "${item.id}": must be an object`);
+  }
+  if (typeof item.layer3 !== 'string') {
+    throw new Error(`Invalid layer3 in item "${item.id}": must be a string`);
+  }
+
+  // Verify that all curiosity-trigger data-terms have matching layer2 entries
+  const termRegex = /data-term="([^"]+)"/g;
+  let match: RegExpExecArray | null;
+  while ((match = termRegex.exec(item.layer1)) !== null) {
+    const termId = match[1];
+    if (!(termId in item.layer2)) {
+      throw new Error(
+        `Item "${item.id}": layer1 references term "${termId}" but layer2 has no entry for it`,
+      );
+    }
+  }
+}
