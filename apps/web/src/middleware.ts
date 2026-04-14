@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 // Routes that don't require authentication
-const publicRoutes = ['/', '/login', '/signup', '/forgot-password', '/auth/callback', '/auth/confirm'];
+const publicRoutes = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/auth/callback', '/auth/confirm'];
 
 function isPublicRoute(pathname: string): boolean {
   return publicRoutes.includes(pathname) || pathname.startsWith('/_next') || pathname.startsWith('/favicon');

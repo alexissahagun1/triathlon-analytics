@@ -60,5 +60,9 @@ export async function PATCH(
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  if (!athlete) {
+    return NextResponse.json({ error: 'Not found or not authorized' }, { status: 404 });
+  }
+
   return NextResponse.json(athlete);
 }
