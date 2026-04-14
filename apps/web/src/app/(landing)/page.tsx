@@ -5,10 +5,9 @@ import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { Observer } from 'gsap/Observer';
 import Footer from '@/components/landing/Footer';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, Observer);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const FlowField = dynamic(() => import('@/components/landing/FlowField'), {
   ssr: false,
@@ -178,21 +177,7 @@ export default function LandingPage() {
         });
       }
 
-      // Scroll velocity skew on sections
-      Observer.create({
-        target: window,
-        type: 'scroll',
-        onChangeY: (self) => {
-          const velocity = self.velocityY || 0;
-          const skewAmount = Math.max(-3, Math.min(3, velocity / -800));
-          gsap.to('.skewable', {
-            skewY: skewAmount,
-            duration: 0.3,
-            ease: 'power3.out',
-            overwrite: true,
-          });
-        },
-      });
+      // (removed scroll velocity skew — distracting)
     });
 
     return () => ctx.revert();
@@ -361,35 +346,35 @@ export default function LandingPage() {
       <SectionDivider />
 
       {/* Section 2: Los datos no mienten */}
-      <div className="skewable">
+      <div>
         <PowerCurveReveal />
       </div>
 
       <SectionDivider />
 
       {/* Section 3: 3 capas de profundidad */}
-      <div className="skewable">
+      <div>
         <ThreeLayerDemo />
       </div>
 
       <SectionDivider />
 
       {/* Section 4: Lo que ninguna plataforma tiene */}
-      <div className="skewable">
+      <div>
         <FeatureGrid />
       </div>
 
       <SectionDivider />
 
       {/* Section 5: Coach o atleta */}
-      <div className="skewable">
+      <div>
         <CoachAthleteSplit />
       </div>
 
       <SectionDivider />
 
       {/* Section 6: Stats counter */}
-      <div className="skewable">
+      <div>
         <StatsCounter />
       </div>
 
