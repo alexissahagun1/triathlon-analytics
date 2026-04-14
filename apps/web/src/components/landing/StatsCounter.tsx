@@ -7,9 +7,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const stats = [
-  { value: 16, prefix: '', suffix: '', label: 'modelos fisiológicos' },
-  { value: 83, prefix: '', suffix: '', label: 'tests automatizados' },
-  { value: 0, prefix: '$', suffix: '', label: 'infraestructura mensual' },
+  { value: 16, prefix: '', suffix: '', label: 'modelos de análisis', decimals: 0 },
+  { value: 3, prefix: '', suffix: '', label: 'deportes integrados', decimals: 0 },
+  { value: 4.99, prefix: '$', suffix: '', label: 'por mes. sin contratos.', decimals: 2 },
 ];
 
 export default function StatsCounter() {
@@ -21,7 +21,11 @@ export default function StatsCounter() {
     if (mq.matches) {
       // Just show final values
       numberRefs.current.forEach((el, i) => {
-        if (el) el.textContent = `${stats[i].prefix}${stats[i].value}${stats[i].suffix}`;
+        if (el) {
+          const s = stats[i];
+          const formatted = s.decimals ? s.value.toFixed(s.decimals) : s.value.toString();
+          el.textContent = `${s.prefix}${formatted}${s.suffix}`;
+        }
       });
       return;
     }
@@ -45,7 +49,8 @@ export default function StatsCounter() {
           start: 'top 70%',
         },
         onUpdate: () => {
-          el.textContent = `${stat.prefix}${Math.round(obj.val)}${stat.suffix}`;
+          const formatted = stat.decimals ? obj.val.toFixed(stat.decimals) : Math.round(obj.val).toString();
+          el.textContent = `${stat.prefix}${formatted}${stat.suffix}`;
         },
       });
     });
