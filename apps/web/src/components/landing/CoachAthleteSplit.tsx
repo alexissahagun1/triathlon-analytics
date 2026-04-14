@@ -1,10 +1,21 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const RouteMap = dynamic(() => import('@/components/landing/RouteMap'), {
+  ssr: false,
+  loading: () => (
+    <div
+      className="w-full rounded-lg"
+      style={{ height: '200px', background: 'var(--landing-surface)' }}
+    />
+  ),
+});
 
 export default function CoachAthleteSplit() {
   const [view, setView] = useState<'athlete' | 'coach'>('athlete');
@@ -227,6 +238,11 @@ export default function CoachAthleteSplit() {
             >
               EXPLORE
             </p>
+
+            {/* 3D route map */}
+            <div className="mb-5">
+              <RouteMap />
+            </div>
 
             {/* Mini chart with data */}
             <div className="mb-5">
