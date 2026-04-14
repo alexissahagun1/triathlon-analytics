@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 /* ─── Animated SVG components for each feature ─── */
 
@@ -487,23 +488,17 @@ export default function FeatureGrid() {
     if (!grid) return;
 
     const ctx = gsap.context(() => {
-      // Heading word reveal
+      // SplitText heading — chars reveal
       if (headingRef.current) {
-        const text = headingRef.current.textContent!;
-        const words = text.split(' ');
-        headingRef.current.innerHTML = words
-          .map(
-            (w) =>
-              `<span style="display:inline-block;overflow:hidden;vertical-align:top"><span style="display:inline-block;transform:translateY(100%)">${w}</span></span>`
-          )
-          .join(' ');
-
-        const innerSpans = headingRef.current.querySelectorAll('span > span');
-        gsap.to(innerSpans, {
+        const split = new SplitText(headingRef.current, { type: 'chars,words' });
+        gsap.set(split.chars, { opacity: 0, y: 25, rotateX: -30 });
+        gsap.to(split.chars, {
+          opacity: 1,
           y: 0,
-          stagger: 0.06,
-          duration: 0.6,
-          ease: 'power2.out',
+          rotateX: 0,
+          stagger: { each: 0.02, from: 'start' },
+          duration: 0.7,
+          ease: 'expo.out',
           scrollTrigger: {
             trigger: grid,
             start: 'top 85%',
@@ -512,23 +507,23 @@ export default function FeatureGrid() {
       }
 
       const items = grid.querySelectorAll('.feature-cell');
-      gsap.set(items, { opacity: 0, y: 30 });
+      // Clip-path reveal with stagger from center
+      gsap.set(items, { opacity: 0, clipPath: 'inset(100% 0 0 0)', y: 20 });
 
       ScrollTrigger.batch(items, {
         onEnter: (batch) => {
           gsap.to(batch, {
             opacity: 1,
+            clipPath: 'inset(0% 0 0 0)',
             y: 0,
-            stagger: 0.1,
-            duration: 0.6,
-            ease: 'power2.out',
+            stagger: { each: 0.08, from: 'center' },
+            duration: 0.8,
+            ease: 'expo.out',
           });
-          // Track which cells are visible to trigger SVG animations
           batch.forEach((el) => {
             const idx = Array.from(items).indexOf(el);
             if (idx !== -1) visibleCells.current.add(idx);
           });
-          // Force re-render for SVG animations by dispatching a custom event
           grid.dispatchEvent(new CustomEvent('cells-visible'));
         },
         start: 'top 85%',

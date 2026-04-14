@@ -3,8 +3,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export default function ThreeLayerDemo() {
   const [layer, setLayer] = useState(1);
@@ -26,23 +27,16 @@ export default function ThreeLayerDemo() {
     if (!section || !numEl) return;
 
     const ctx = gsap.context(() => {
-      // Heading word reveal
+      // SplitText heading — chars with stagger
       if (headingRef.current) {
-        const text = headingRef.current.textContent!;
-        const words = text.split(' ');
-        headingRef.current.innerHTML = words
-          .map(
-            (w) =>
-              `<span style="display:inline-block;overflow:hidden;vertical-align:top"><span style="display:inline-block;transform:translateY(100%)">${w}</span></span>`
-          )
-          .join(' ');
-
-        const innerSpans = headingRef.current.querySelectorAll('span > span');
-        gsap.to(innerSpans, {
+        const split = new SplitText(headingRef.current, { type: 'chars,words' });
+        gsap.set(split.chars, { opacity: 0, y: 30 });
+        gsap.to(split.chars, {
+          opacity: 1,
           y: 0,
-          stagger: 0.06,
-          duration: 0.6,
-          ease: 'power2.out',
+          stagger: 0.025,
+          duration: 0.7,
+          ease: 'expo.out',
           scrollTrigger: {
             trigger: section,
             start: 'top 80%',
@@ -50,12 +44,12 @@ export default function ThreeLayerDemo() {
         });
       }
 
-      // Count 0 → 237
+      // Count 0 → 237 with elastic landing
       const obj = { val: 0 };
       gsap.to(obj, {
         val: 237,
-        duration: 1.8,
-        ease: 'power2.out',
+        duration: 2,
+        ease: 'expo.out',
         scrollTrigger: {
           trigger: section,
           start: 'top 70%',
@@ -65,14 +59,14 @@ export default function ThreeLayerDemo() {
           },
         },
         onUpdate: () => {
-          numEl.textContent = String(Math.round(obj.val));
+          numEl.textContent = Math.round(obj.val).toLocaleString('es-MX');
         },
         onComplete: () => {
-          // Subtle scale bounce when done
+          // Elastic bounce when number lands
           gsap.fromTo(
             numEl,
-            { scale: 1.05 },
-            { scale: 1, duration: 0.3, ease: 'elastic.out(1, 0.5)' }
+            { scale: 1.08 },
+            { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.3)' }
           );
         },
       });
@@ -101,8 +95,8 @@ export default function ThreeLayerDemo() {
           height: 'auto',
           scale: 1,
           filter: 'blur(0px)',
-          duration: 0.6,
-          ease: 'power2.out',
+          duration: 0.7,
+          ease: 'back.out(1.2)',
         }
       );
     },

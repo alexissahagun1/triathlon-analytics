@@ -11,6 +11,9 @@
   --landing-bike: #16A34A;
   --landing-run: #EA580C;
   --landing-particle: #78716C;
+  --landing-radius: 8px;
+  --landing-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --landing-shadow-card-hover: 0 4px 24px rgba(0, 0, 0, 0.06);
 }
 
 .dark {
@@ -24,6 +27,8 @@
   --landing-bike: #4ADE80;
   --landing-run: #FB923C;
   --landing-particle: #3A3530;
+  --landing-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.15);
+  --landing-shadow-card-hover: 0 4px 24px rgba(0, 0, 0, 0.25);
 }
 
 .landing-body {
@@ -41,14 +46,28 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  line-height: 0.95;
 }
 
 .font-body {
   font-family: var(--font-display), 'Fira Sans', sans-serif;
+  line-height: 1.6;
 }
 
 .landing-body .font-data {
   font-family: var(--font-mono), 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* Tabular nums on all number displays */
+.landing-body [class*="text-2xl"],
+.landing-body [class*="text-3xl"],
+.landing-body [class*="text-4xl"],
+.landing-body [class*="text-5xl"],
+.landing-body [class*="text-6xl"],
+.landing-body [class*="text-7xl"],
+.landing-body [class*="text-8xl"] {
   font-variant-numeric: tabular-nums;
 }
 
@@ -73,6 +92,21 @@
 :focus-visible {
   outline: 2px solid var(--landing-accent);
   outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Smooth transition defaults for all interactive elements */
+.landing-body button,
+.landing-body a,
+.landing-body [role="button"] {
+  transition: opacity 200ms ease, transform 200ms ease, background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+/* Cursor pointer on all interactive elements */
+.landing-body button,
+.landing-body a,
+.landing-body [role="button"] {
+  cursor: pointer;
 }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -118,16 +152,33 @@
   will-change: transform;
 }
 
+/* ── fadeUp animation (used by insight/metric expand) ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* ── Feature grid hover ── */
 .feature-cell {
-  transition: transform 200ms ease, box-shadow 200ms ease;
+  transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
 }
 
 .feature-cell:hover {
   transform: scale(1.02);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--landing-shadow-card-hover);
   z-index: 1;
   position: relative;
+}
+
+/* ── Insight row hover (Explore mode) ── */
+.landing-body [role="button"]:hover {
+  background: color-mix(in srgb, var(--landing-text) 4%, transparent);
+  border-radius: 6px;
+}
+
+/* ── Metric button hover enhancement ── */
+.landing-body .font-data button:hover {
+  box-shadow: var(--landing-shadow-card);
 }
 
 /* ── CTA pulse glow ── */
@@ -165,6 +216,7 @@
 /* ── Toggle slide background ── */
 .toggle-pill {
   position: relative;
+  box-shadow: var(--landing-shadow-card);
 }
 
 .toggle-pill .toggle-bg {
@@ -192,6 +244,15 @@
   border-bottom-style: solid;
 }
 
+/* ── Pricing card hover ── */
+.pricing-col {
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.pricing-col:hover {
+  box-shadow: var(--landing-shadow-card);
+}
+
 /* ── Pricing breathing glow ── */
 @keyframes breathing-glow {
   0%, 100% { box-shadow: 0 0 0 0 rgba(212, 91, 69, 0); }
@@ -200,6 +261,11 @@
 
 .pricing-highlight {
   animation: breathing-glow 4s ease-in-out infinite;
+}
+
+.pricing-highlight:hover {
+  animation: none;
+  box-shadow: 0 0 24px 4px rgba(212, 91, 69, 0.12);
 }
 
 /* ── StatsCounter animated underline ── */
@@ -251,6 +317,93 @@
 @keyframes pulse-dot {
   0%, 100% { r: 3; opacity: 0.8; }
   50% { r: 5; opacity: 1; }
+}
+
+/* ── Map loading placeholder ── */
+@keyframes map-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.map-loading-placeholder {
+  background: linear-gradient(
+    90deg,
+    var(--landing-surface) 25%,
+    var(--landing-border) 50%,
+    var(--landing-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: map-shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--landing-radius);
+}
+
+/* ── Toggle pill refinements ── */
+.toggle-pill button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ── Link hover animation (footer, external) ── */
+.landing-body footer a:hover {
+  color: var(--landing-accent);
+}
+
+/* ── Dark mode: ensure SVG text is visible ── */
+.dark svg text {
+  opacity: 0.85;
+}
+
+/* ── Dark mode: pricing border visibility ── */
+.dark .pricing-col {
+  border-color: var(--landing-border);
+}
+
+/* ── Mobile responsive refinements ── */
+@media (max-width: 767px) {
+  /* Tighter padding on mobile */
+  .landing-section {
+    padding: 2.5rem 1rem;
+  }
+
+  /* Stack pricing columns with top borders instead of right borders */
+  .pricing-col {
+    border-right: none !important;
+    border-bottom: 1px solid var(--landing-border);
+  }
+
+  .pricing-col:last-child {
+    border-bottom: none;
+  }
+
+  /* Ensure minimum touch targets (44px) */
+  .toggle-pill button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  [role="button"] {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Tighter heading sizes on small screens */
+  .font-heading {
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Minimum touch target for small interactive elements */
+@media (pointer: coarse) {
+  .landing-body button,
+  .landing-body [role="button"] {
+    min-height: 44px;
+  }
+
+  .font-data button {
+    min-height: 36px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
 }
 
 /* ── Respect reduced motion ── */

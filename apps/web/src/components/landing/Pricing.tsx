@@ -3,8 +3,9 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const Check = () => (
   <svg viewBox="0 0 16 16" className="w-4 h-4 inline-block" style={{ color: 'var(--landing-text)' }}>
@@ -78,23 +79,17 @@ export default function Pricing() {
     if (!section) return;
 
     const ctx = gsap.context(() => {
-      // Heading word reveal
+      // SplitText heading — char reveal
       if (headingRef.current) {
-        const text = headingRef.current.textContent!;
-        const words = text.split(' ');
-        headingRef.current.innerHTML = words
-          .map(
-            (w) =>
-              `<span style="display:inline-block;overflow:hidden;vertical-align:top"><span style="display:inline-block;transform:translateY(100%)">${w}</span></span>`
-          )
-          .join(' ');
-
-        const innerSpans = headingRef.current.querySelectorAll('span > span');
-        gsap.to(innerSpans, {
+        const split = new SplitText(headingRef.current, { type: 'chars' });
+        gsap.set(split.chars, { opacity: 0, y: 30, scale: 0.9 });
+        gsap.to(split.chars, {
+          opacity: 1,
           y: 0,
-          stagger: 0.06,
-          duration: 0.6,
-          ease: 'power2.out',
+          scale: 1,
+          stagger: { each: 0.03, from: 'center' },
+          duration: 0.7,
+          ease: 'back.out(1.2)',
           scrollTrigger: {
             trigger: section,
             start: 'top 80%',
@@ -102,16 +97,18 @@ export default function Pricing() {
         });
       }
 
+      // Pricing columns — stagger from center with clip-path
       const cols = section.querySelectorAll('.pricing-col');
       gsap.fromTo(
         cols,
-        { opacity: 0, y: 30 },
+        { opacity: 0, y: 40, clipPath: 'inset(10% 0 10% 0)' },
         {
           opacity: 1,
           y: 0,
-          stagger: 0.12,
-          duration: 0.6,
-          ease: 'power2.out',
+          clipPath: 'inset(0% 0 0% 0)',
+          stagger: { each: 0.12, from: 'center' },
+          duration: 0.8,
+          ease: 'expo.out',
           scrollTrigger: {
             trigger: section,
             start: 'top 70%',

@@ -3,8 +3,9 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 // Muru's ride data — power curve that peaks ~273W then declines
 const POWER_POINTS = [
@@ -56,25 +57,18 @@ export default function PowerCurveReveal() {
     if (!path || !section) return;
 
     const ctx = gsap.context(() => {
-      // Heading word reveal
+      // SplitText heading — word-by-word reveal with clip
       if (headingRef.current) {
-        const text = headingRef.current.textContent!;
-        const words = text.split(' ');
-        headingRef.current.innerHTML = words
-          .map(
-            (w) =>
-              `<span style="display:inline-block;overflow:hidden;vertical-align:top"><span style="display:inline-block;transform:translateY(100%)">${w}</span></span>`
-          )
-          .join(' ');
-
-        const innerSpans = headingRef.current.querySelectorAll(
-          'span > span'
-        );
-        gsap.to(innerSpans, {
-          y: 0,
+        const split = new SplitText(headingRef.current, {
+          type: 'words',
+          wordsClass: 'inline-block overflow-hidden',
+        });
+        gsap.set(split.words, { clipPath: 'inset(100% 0 0 0)' });
+        gsap.to(split.words, {
+          clipPath: 'inset(0% 0 0 0)',
           stagger: 0.06,
-          duration: 0.6,
-          ease: 'power2.out',
+          duration: 0.8,
+          ease: 'expo.out',
           scrollTrigger: {
             trigger: section,
             start: 'top 80%',
@@ -82,14 +76,16 @@ export default function PowerCurveReveal() {
         });
       }
 
-      // Grid lines fade in first
+      // Grid lines fade in with stagger
       if (gridRef.current) {
         const lines = gridRef.current.children;
-        gsap.set(lines, { opacity: 0 });
+        gsap.set(lines, { opacity: 0, x: -20 });
         gsap.to(lines, {
           opacity: 1,
+          x: 0,
           stagger: 0.06,
-          duration: 0.4,
+          duration: 0.5,
+          ease: 'expo.out',
           scrollTrigger: {
             trigger: section,
             start: 'top 85%',
@@ -97,7 +93,7 @@ export default function PowerCurveReveal() {
         });
       }
 
-      // Path draw
+      // Path draw with scrub
       const length = path.getTotalLength();
       gsap.set(path, {
         strokeDasharray: length,
@@ -186,25 +182,17 @@ export default function PowerCurveReveal() {
         });
       }
 
-      // Blur-to-clear text reveal
+      // Blur-to-clear text reveal with SplitText
       if (textRef.current) {
-        const text = textRef.current;
-        const words = text.textContent!.split(' ');
-        text.innerHTML = words
-          .map(
-            (w) =>
-              `<span style="display:inline-block;opacity:0;filter:blur(6px);transform:translateY(8px)">${w}</span>`
-          )
-          .join(' ');
-
-        const spans = text.querySelectorAll('span');
-        gsap.to(spans, {
+        const splitText = new SplitText(textRef.current, { type: 'words' });
+        gsap.set(splitText.words, { opacity: 0, filter: 'blur(6px)', y: 8 });
+        gsap.to(splitText.words, {
           opacity: 1,
           filter: 'blur(0px)',
           y: 0,
           stagger: 0.04,
           duration: 0.5,
-          ease: 'power2.out',
+          ease: 'expo.out',
           scrollTrigger: {
             trigger: section,
             start: 'top 60%',

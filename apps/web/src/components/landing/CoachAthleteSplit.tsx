@@ -4,15 +4,16 @@ import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const RouteMap = dynamic(() => import('@/components/landing/RouteMap'), {
   ssr: false,
   loading: () => (
     <div
-      className="w-full rounded-lg"
-      style={{ height: '200px', background: 'var(--landing-surface)' }}
+      className="w-full rounded-lg map-loading-placeholder"
+      style={{ height: '220px' }}
     />
   ),
 });
@@ -110,23 +111,16 @@ export default function CoachAthleteSplit() {
     if (!section) return;
 
     const ctx = gsap.context(() => {
-      // Heading word reveal
+      // SplitText heading — word reveal with back overshoot
       if (headingRef.current) {
-        const text = headingRef.current.textContent!;
-        const words = text.split(' ');
-        headingRef.current.innerHTML = words
-          .map(
-            (w) =>
-              `<span style="display:inline-block;overflow:hidden;vertical-align:top"><span style="display:inline-block;transform:translateY(100%)">${w}</span></span>`
-          )
-          .join(' ');
-
-        const innerSpans = headingRef.current.querySelectorAll('span > span');
-        gsap.to(innerSpans, {
+        const split = new SplitText(headingRef.current, { type: 'words' });
+        gsap.set(split.words, { opacity: 0, y: 40 });
+        gsap.to(split.words, {
+          opacity: 1,
           y: 0,
           stagger: 0.06,
-          duration: 0.6,
-          ease: 'power2.out',
+          duration: 0.8,
+          ease: 'back.out(1.2)',
           scrollTrigger: {
             trigger: section,
             start: 'top 80%',
@@ -134,15 +128,17 @@ export default function CoachAthleteSplit() {
         });
       }
 
+      // Clip-path reveal on content blocks
       gsap.fromTo(
         section.querySelectorAll('.split-content'),
-        { opacity: 0, y: 30 },
+        { opacity: 0, y: 30, clipPath: 'inset(0 0 30% 0)' },
         {
           opacity: 1,
           y: 0,
+          clipPath: 'inset(0 0 0% 0)',
           stagger: 0.15,
-          duration: 0.6,
-          ease: 'power2.out',
+          duration: 0.7,
+          ease: 'expo.out',
           scrollTrigger: {
             trigger: section,
             start: 'top 70%',
@@ -189,6 +185,7 @@ export default function CoachAthleteSplit() {
             />
             <button
               onClick={() => setView('athlete')}
+              aria-pressed={view === 'athlete'}
               className="font-body text-sm px-6 py-2 rounded-full transition-colors duration-300 cursor-pointer"
               style={{
                 color:
@@ -202,6 +199,7 @@ export default function CoachAthleteSplit() {
             </button>
             <button
               onClick={() => setView('coach')}
+              aria-pressed={view === 'coach'}
               className="font-body text-sm px-6 py-2 rounded-full transition-colors duration-300 cursor-pointer"
               style={{
                 color:
@@ -306,10 +304,12 @@ export default function CoachAthleteSplit() {
               ].map((insight, i) => (
                 <div key={i}>
                   <div
-                    className="flex gap-3 cursor-pointer"
+                    className="flex gap-3 cursor-pointer px-2 py-1.5 -mx-2 rounded-md"
                     onClick={() => setExpandedInsight(expandedInsight === i ? null : i)}
                     role="button"
                     tabIndex={0}
+                    aria-expanded={expandedInsight === i}
+                    aria-label={`${insight.title} — ${expandedInsight === i ? 'colapsar' : 'expandir'} detalle`}
                     onKeyDown={(e) => e.key === 'Enter' && setExpandedInsight(expandedInsight === i ? null : i)}
                   >
                     <span className="font-data text-xs mt-0.5" style={{ color: insight.color }}>{insight.icon}</span>
