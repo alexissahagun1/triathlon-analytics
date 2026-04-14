@@ -55,13 +55,13 @@ export default function CoachAthleteSplit() {
           className="font-heading text-3xl md:text-5xl mb-4 split-content"
           style={{ color: 'var(--landing-text)' }}
         >
-          COACH O ATLETA
+          DOS MODOS. TUS DATOS.
         </h2>
         <p
           className="font-body text-lg mb-12 split-content"
           style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
         >
-          Dos formas de ver los mismos datos.
+          Explora tus datos a tu nivel. Cambia de modo cuando quieras.
         </p>
 
         {/* Toggle */}
@@ -78,7 +78,7 @@ export default function CoachAthleteSplit() {
                 color: view === 'athlete' ? 'var(--landing-bg)' : 'var(--landing-text-secondary)',
               }}
             >
-              Atleta
+              Explore
             </button>
             <button
               onClick={() => setView('coach')}
@@ -88,7 +88,7 @@ export default function CoachAthleteSplit() {
                 color: view === 'coach' ? 'var(--landing-bg)' : 'var(--landing-text-secondary)',
               }}
             >
-              Coach
+              Pro
             </button>
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function CoachAthleteSplit() {
           className="grid grid-cols-1 lg:grid-cols-2 gap-0 split-content rounded-lg overflow-hidden"
           style={{ border: '1px solid var(--landing-border)' }}
         >
-          {/* Athlete view */}
+          {/* Explore mode */}
           <div
             className="p-8 md:p-12"
             style={{
@@ -111,57 +111,58 @@ export default function CoachAthleteSplit() {
               className="font-heading text-sm tracking-widest mb-6"
               style={{ color: 'var(--landing-accent)' }}
             >
-              VISTA ATLETA
+              EXPLORE
             </p>
 
-            {/* Mini chart + explanation — interactive, data-forward */}
-            <div className="mb-6">
-              {/* Inline mini power curve */}
-              <svg viewBox="0 0 240 60" className="w-full h-16 mb-3">
+            {/* Mini chart with data */}
+            <div className="mb-5">
+              <svg viewBox="0 0 240 60" className="w-full h-16 mb-2">
                 <path d="M0 50 C20 48, 40 30, 60 18 C80 8, 100 6, 120 10 C140 14, 160 22, 180 30 C200 38, 220 44, 240 48" stroke="var(--landing-text)" strokeWidth={1.5} fill="none" strokeLinecap="round" />
                 <path d="M0 50 C20 48, 40 30, 60 18 C80 8, 100 6, 120 10 C140 14, 160 22, 180 30 C200 38, 220 44, 240 48 L240 60 L0 60 Z" fill="var(--landing-text)" opacity={0.04} />
-                {/* Peak marker */}
                 <circle cx={100} cy={6} r={3} fill="var(--landing-accent)" />
                 <line x1={100} y1={9} x2={100} y2={55} stroke="var(--landing-accent)" strokeWidth={0.5} strokeDasharray="2 2" />
-                {/* Fade zone */}
                 <rect x={160} y={0} width={80} height={60} fill="var(--landing-accent)" opacity={0.04} />
               </svg>
-
-              <p className="font-data text-xs mb-1" style={{ color: 'var(--landing-text-secondary)' }}>
-                <span style={{ color: 'var(--landing-accent)' }}>●</span> Pico: minuto 20 — aquí fue tu mejor momento
-              </p>
             </div>
 
-            {/* The 3 insights with real data */}
-            <div className="space-y-4">
+            {/* Insights with data + explanation */}
+            <div className="space-y-4 mb-5">
               <div className="flex gap-3">
                 <span className="font-data text-xs mt-0.5" style={{ color: 'var(--landing-bike)' }}>▲</span>
                 <p className="font-body text-sm leading-relaxed" style={{ color: 'var(--landing-text)', fontWeight: 300 }}>
-                  <strong style={{ fontWeight: 500 }}>Tu pacing fue casi perfecto.</strong> Solo 3% de variación en potencia durante la subida principal. Eso es nivel profesional.
+                  <strong style={{ fontWeight: 500 }}>Pacing casi perfecto</strong> — solo 3% de variación en la subida.
                 </p>
               </div>
               <div className="flex gap-3">
                 <span className="font-data text-xs mt-0.5" style={{ color: 'var(--landing-accent)' }}>◆</span>
                 <p className="font-body text-sm leading-relaxed" style={{ color: 'var(--landing-text)', fontWeight: 300 }}>
-                  <strong style={{ fontWeight: 500 }}>Tu eficiencia bajó 9.4% en la segunda mitad.</strong>{' '}
-                  <span style={{ color: 'var(--landing-text-secondary)', borderBottom: '1px dashed var(--landing-border)', cursor: 'pointer' }}>¿Por qué?</span>{' '}
-                  Tu corazón tuvo que bombear más para mantener la misma potencia.
+                  <strong style={{ fontWeight: 500 }}>Eficiencia bajó 9.4%</strong> en la segunda mitad.{' '}
+                  <span style={{ color: 'var(--landing-accent)', borderBottom: '1px dashed var(--landing-accent)', cursor: 'pointer' }}>¿Por qué?</span>
                 </p>
               </div>
               <div className="flex gap-3">
                 <span className="font-data text-xs mt-0.5" style={{ color: '#DC2626' }}>▼</span>
                 <p className="font-body text-sm leading-relaxed" style={{ color: 'var(--landing-text)', fontWeight: 300 }}>
-                  <strong style={{ fontWeight: 500 }}>Paraste 28 minutos en el km 72.</strong> Después de eso, nunca recuperaste el ritmo. La próxima vez, intenta paradas de máximo 5 minutos.
+                  <strong style={{ fontWeight: 500 }}>28 min detenido en km 72</strong> — no recuperaste el ritmo.
                 </p>
               </div>
             </div>
 
-            <p className="font-body text-xs mt-6" style={{ color: 'var(--landing-text-secondary)' }}>
-              Datos reales. Gráficas interactivas. Explicaciones que puedes tocar para profundizar.
-            </p>
+            {/* Toggle to go deeper — shows Explore can access Pro data too */}
+            <div className="pt-4" style={{ borderTop: '1px solid var(--landing-border)' }}>
+              <p className="font-data text-xs mb-2" style={{ color: 'var(--landing-text-secondary)' }}>
+                ¿Quieres más detalle? Toca cualquier métrica.
+              </p>
+              <div className="flex gap-4 font-data text-xs" style={{ color: 'var(--landing-text-secondary)' }}>
+                <span>NP <strong style={{ color: 'var(--landing-text)' }}>237W</strong></span>
+                <span>IF <strong style={{ color: 'var(--landing-text)' }}>0.85</strong></span>
+                <span>VI <strong style={{ color: 'var(--landing-accent)' }}>1.27</strong></span>
+                <span>TSS <strong style={{ color: 'var(--landing-text)' }}>312</strong></span>
+              </div>
+            </div>
           </div>
 
-          {/* Coach view */}
+          {/* Pro mode */}
           <div
             className="p-8 md:p-12 lg:border-l"
             style={{
@@ -176,47 +177,57 @@ export default function CoachAthleteSplit() {
               className="font-heading text-sm tracking-widest mb-6"
               style={{ color: 'var(--landing-accent)' }}
             >
-              VISTA COACH
+              PRO
             </p>
 
-            {/* Dense metrics with inline sparklines */}
-            <div className="space-y-3 mb-6">
+            {/* Full metrics table with sparklines + flags */}
+            <div className="space-y-0 mb-4">
               {[
-                { metric: 'NP', value: '237W', sparkline: 'M0 8 L3 6 L6 4 L9 5 L12 7', rating: 'ok' },
-                { metric: 'IF', value: '0.85', sparkline: 'M0 6 L3 4 L6 5 L9 6 L12 5', rating: 'ok' },
-                { metric: 'VI', value: '1.27', sparkline: 'M0 4 L3 6 L6 8 L9 7 L12 9', rating: 'flag' },
-                { metric: 'Pw:HR', value: '9.4%', sparkline: 'M0 3 L3 4 L6 6 L9 8 L12 10', rating: 'flag' },
-                { metric: 'DI', value: '72', sparkline: 'M0 4 L3 5 L6 6 L9 8 L12 9', rating: 'flag' },
-                { metric: 'W\'bal min', value: '4.2kJ', sparkline: 'M0 8 L3 6 L6 3 L9 2 L12 5', rating: 'ok' },
-                { metric: 'ACWR', value: '1.15', sparkline: 'M0 6 L3 5 L6 7 L9 6 L12 6', rating: 'ok' },
-              ].map(({ metric, value, sparkline, rating }) => (
-                <div
-                  key={metric}
-                  className="flex items-center gap-3 py-1.5"
-                  style={{ borderBottom: '1px solid var(--landing-border)' }}
-                >
-                  {/* Flag dot */}
-                  <span className="w-2 h-2 rounded-full flex-shrink-0" style={{
-                    background: rating === 'flag' ? 'var(--landing-accent)' : 'var(--landing-bike)',
-                  }} />
-                  {/* Metric name */}
-                  <span className="font-data text-xs w-16 flex-shrink-0" style={{ color: 'var(--landing-text-secondary)' }}>
-                    {metric}
-                  </span>
-                  {/* Mini sparkline */}
-                  <svg viewBox="0 0 12 12" className="w-8 h-3 flex-shrink-0">
-                    <path d={sparkline} stroke={rating === 'flag' ? 'var(--landing-accent)' : 'var(--landing-text-secondary)'} strokeWidth={1} fill="none" strokeLinecap="round" />
-                  </svg>
-                  {/* Value */}
-                  <span className="font-data text-xs ml-auto" style={{ color: 'var(--landing-text)' }}>
-                    {value}
-                  </span>
+                { cat: 'Power', metric: 'NP', value: '237W', trend: 'M0 8 L3 6 L6 4 L9 5 L12 7', flag: '' },
+                { cat: '', metric: 'AP', value: '187W', trend: 'M0 7 L3 6 L6 5 L9 6 L12 6', flag: '' },
+                { cat: '', metric: 'IF', value: '0.85', trend: 'M0 6 L3 5 L6 4 L9 5 L12 5', flag: '' },
+                { cat: '', metric: 'VI', value: '1.27', trend: 'M0 4 L3 5 L6 7 L9 8 L12 9', flag: 'warn' },
+                { cat: '', metric: 'TSS', value: '312', trend: 'M0 8 L3 7 L6 5 L9 4 L12 3', flag: '' },
+                { cat: 'Endurance', metric: 'Pw:HR', value: '9.4%', trend: 'M0 3 L3 4 L6 6 L9 8 L12 10', flag: 'warn' },
+                { cat: '', metric: 'EF', value: '1.57', trend: 'M0 4 L3 5 L6 5 L9 6 L12 7', flag: '' },
+                { cat: '', metric: 'DI', value: '72/100', trend: 'M0 4 L3 5 L6 6 L9 8 L12 9', flag: 'warn' },
+                { cat: 'Threshold', metric: 'DFA α1 @VT1', value: '152bpm', trend: 'M0 6 L3 5 L6 5 L9 4 L12 5', flag: '' },
+                { cat: '', metric: 'VLamax', value: '0.38', trend: 'M0 7 L3 6 L6 5 L9 6 L12 5', flag: '' },
+                { cat: '', metric: 'FatMax', value: '185W', trend: 'M0 6 L3 5 L6 4 L9 5 L12 4', flag: '' },
+                { cat: 'Aero', metric: 'CdA', value: '0.245m²', trend: 'M0 6 L3 6 L6 5 L9 5 L12 5', flag: '' },
+                { cat: 'Risk', metric: 'ACWR', value: '1.15', trend: 'M0 6 L3 5 L6 7 L9 6 L12 6', flag: '' },
+                { cat: '', metric: 'Monotony', value: '1.3', trend: 'M0 6 L3 5 L6 6 L9 5 L12 6', flag: '' },
+                { cat: 'Fuel', metric: 'Glycogen', value: 'depleted km 82', trend: 'M0 2 L3 4 L6 6 L9 9 L12 11', flag: 'alert' },
+              ].map(({ cat, metric, value, trend, flag }) => (
+                <div key={metric}>
+                  {cat && (
+                    <p className="font-heading text-[9px] tracking-[0.2em] pt-3 pb-1" style={{ color: 'var(--landing-text-secondary)', opacity: 0.5 }}>
+                      {cat.toUpperCase()}
+                    </p>
+                  )}
+                  <div
+                    className="flex items-center gap-2 py-1.5"
+                    style={{ borderBottom: '1px solid var(--landing-border)' }}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{
+                      background: flag === 'alert' ? '#DC2626' : flag === 'warn' ? 'var(--landing-accent)' : 'var(--landing-bike)',
+                    }} />
+                    <span className="font-data text-[10px] w-20 flex-shrink-0" style={{ color: 'var(--landing-text-secondary)' }}>
+                      {metric}
+                    </span>
+                    <svg viewBox="0 0 12 12" className="w-6 h-2.5 flex-shrink-0">
+                      <path d={trend} stroke={flag ? 'var(--landing-accent)' : 'var(--landing-text-secondary)'} strokeWidth={0.8} fill="none" strokeLinecap="round" opacity={0.6} />
+                    </svg>
+                    <span className="font-data text-[10px] ml-auto" style={{ color: flag ? 'var(--landing-accent)' : 'var(--landing-text)' }}>
+                      {value}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
 
             <p className="font-body text-xs" style={{ color: 'var(--landing-text-secondary)' }}>
-              Tooltips en cada métrica. Flags automáticos. Sparklines de tendencia. Acceso rápido a los 50 atletas del equipo.
+              15 métricas. Sparklines de tendencia. Flags automáticos. Dashboard de triage para todo el equipo.
             </p>
           </div>
         </div>
