@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -187,8 +188,9 @@ export default function Pricing() {
                 ))}
               </ul>
 
-              <button
-                className={`font-body text-sm w-full py-3 rounded-full cursor-pointer transition-all hover:opacity-90 hover:scale-105 ${tier.highlighted ? 'cta-glow' : ''}`}
+              <Link
+                href={tier.name === 'Free' ? '/signup' : `/signup?plan=${tier.name.toLowerCase()}`}
+                className={`font-body text-sm w-full py-3 rounded-full cursor-pointer transition-all hover:opacity-90 hover:scale-105 block text-center ${tier.highlighted ? 'cta-glow' : ''}`}
                 style={{
                   background: tier.highlighted ? 'var(--landing-accent)' : 'transparent',
                   color: tier.highlighted ? '#FFFFFF' : 'var(--landing-text)',
@@ -196,7 +198,7 @@ export default function Pricing() {
                 }}
               >
                 {tier.cta}
-              </button>
+              </Link>
             </div>
           ))}
         </div>
