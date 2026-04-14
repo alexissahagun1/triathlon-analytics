@@ -357,6 +357,13 @@
   border-color: var(--landing-border);
 }
 
+/* ── GPU compositing hints for animated elements ── */
+.feature-cell,
+.pricing-col,
+.split-content {
+  will-change: transform, opacity;
+}
+
 /* ── Mobile responsive refinements ── */
 @media (max-width: 767px) {
   /* Tighter padding on mobile */
