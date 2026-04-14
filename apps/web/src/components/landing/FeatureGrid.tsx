@@ -9,102 +9,104 @@ gsap.registerPlugin(ScrollTrigger);
 const features = [
   {
     title: 'Durability Index',
-    description: 'Cuánto cae tu rendimiento con la fatiga acumulada.',
+    description: 'Compara tu curva de potencia fresca vs fatigada. Si a la hora 3 solo produces el 80% de la hora 1, tu durabilidad es 80.',
     svg: (
-      <svg viewBox="0 0 40 24" fill="none" className="w-10 h-6">
-        <path
-          d="M2 4 C8 5, 14 8, 20 12 C26 16, 32 19, 38 22"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-        />
-        <line x1={2} y1={22} x2={38} y2={22} stroke="currentColor" strokeWidth={0.5} opacity={0.3} />
+      <svg viewBox="0 0 80 40" fill="none" className="w-20 h-10">
+        {/* Fresh curve (high) */}
+        <path d="M4 28 C12 8, 24 4, 40 6 C56 8, 68 14, 76 18" stroke="var(--landing-text)" strokeWidth={1.5} strokeLinecap="round" />
+        {/* Fatigued curve (lower) */}
+        <path d="M4 32 C12 18, 24 14, 40 16 C56 18, 68 24, 76 28" stroke="var(--landing-accent)" strokeWidth={1.5} strokeLinecap="round" strokeDasharray="3 2" />
+        {/* Arrow showing decay */}
+        <line x1={40} y1={6} x2={40} y2={16} stroke="var(--landing-text-secondary)" strokeWidth={0.8} opacity={0.5} />
+        <text x={42} y={12} fontSize="5" fill="var(--landing-text-secondary)" opacity={0.6}>-20%</text>
       </svg>
     ),
   },
   {
     title: 'DFA α1',
-    description: 'Variabilidad cardíaca para detectar umbrales sin test de lactato.',
+    description: 'Detecta tus umbrales aeróbico y anaeróbico automáticamente en cada actividad, sin pisar un laboratorio.',
     svg: (
-      <svg viewBox="0 0 40 24" fill="none" className="w-10 h-6">
-        <path
-          d="M2 12 C5 6, 8 18, 11 12 C14 6, 17 18, 20 12 C23 6, 26 18, 29 12 C32 6, 35 18, 38 12"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-        />
-        <line x1={2} y1={16} x2={38} y2={16} stroke="currentColor" strokeWidth={0.5} strokeDasharray="2 2" opacity={0.4} />
+      <svg viewBox="0 0 80 40" fill="none" className="w-20 h-10">
+        {/* Alpha1 line descending with intensity */}
+        <path d="M4 8 C16 10, 24 12, 32 16 C40 20, 48 26, 56 30 C62 33, 70 35, 76 36" stroke="var(--landing-text)" strokeWidth={1.5} strokeLinecap="round" />
+        {/* VT1 threshold line at 0.75 */}
+        <line x1={4} y1={20} x2={76} y2={20} stroke="var(--landing-bike)" strokeWidth={0.8} strokeDasharray="2 2" />
+        <text x={54} y={19} fontSize="5" fill="var(--landing-bike)">VT1</text>
+        {/* VT2 threshold line at 0.50 */}
+        <line x1={4} y1={30} x2={76} y2={30} stroke="var(--landing-accent)" strokeWidth={0.8} strokeDasharray="2 2" />
+        <text x={36} y={29} fontSize="5" fill="var(--landing-accent)">VT2</text>
       </svg>
     ),
   },
   {
     title: 'VLamax',
-    description: 'Tu capacidad glucolítica — clave para ajustar nutrición y pacing.',
+    description: 'Tu tasa glucolítica máxima. Baja = mejor para resistencia. Alta = mejor sprinter. Decide tu nutrición y pacing.',
     svg: (
-      <svg viewBox="0 0 40 24" fill="none" className="w-10 h-6">
-        <rect x={4} y={8} width={6} height={14} rx={1} stroke="currentColor" strokeWidth={1.5} fill="none" />
-        <rect x={14} y={4} width={6} height={18} rx={1} stroke="currentColor" strokeWidth={1.5} fill="none" />
-        <line x1={14} y1={14} x2={20} y2={14} stroke="currentColor" strokeWidth={0.5} opacity={0.4} />
-        <rect x={28} y={12} width={6} height={10} rx={1} stroke="currentColor" strokeWidth={1.5} fill="none" />
+      <svg viewBox="0 0 80 40" fill="none" className="w-20 h-10">
+        {/* Two stacked bars: carbs vs fat */}
+        <rect x={8} y={4} width={14} height={32} rx={2} fill="var(--landing-accent)" opacity={0.2} />
+        <rect x={8} y={18} width={14} height={18} rx={2} fill="var(--landing-accent)" opacity={0.5} />
+        <text x={15} y={14} fontSize="4.5" fill="var(--landing-text-secondary)" textAnchor="middle">FAT</text>
+        <text x={15} y={30} fontSize="4.5" fill="var(--landing-accent)" textAnchor="middle">CHO</text>
+        {/* Arrow showing ratio */}
+        <path d="M28 20 L36 20" stroke="var(--landing-text-secondary)" strokeWidth={0.8} markerEnd="url(#arrow)" />
+        {/* Lactate curve */}
+        <path d="M40 34 C48 32, 52 28, 56 20 C60 12, 64 6, 72 4" stroke="var(--landing-text)" strokeWidth={1.5} strokeLinecap="round" />
+        <text x={58} y={38} fontSize="4.5" fill="var(--landing-text-secondary)">Watts →</text>
+        <text x={74} y={8} fontSize="4.5" fill="var(--landing-accent)">La</text>
       </svg>
     ),
   },
   {
     title: 'Glycogen Depletion',
-    description: 'Estimación de reservas de glucógeno en tiempo real.',
+    description: 'Estima cuándo se vacían tus reservas de energía. Predice el "muro" antes de que llegue.',
     svg: (
-      <svg viewBox="0 0 40 24" fill="none" className="w-10 h-6">
-        <rect x={6} y={4} width={28} height={16} rx={3} stroke="currentColor" strokeWidth={1.5} />
-        <rect x={8} y={6} width={12} height={12} rx={1.5} fill="currentColor" opacity={0.25} />
-        <line x1={4} y1={22} x2={36} y2={22} stroke="currentColor" strokeWidth={0.5} opacity={0.2} />
+      <svg viewBox="0 0 80 40" fill="none" className="w-20 h-10">
+        {/* Fuel gauge depleting over time */}
+        <rect x={4} y={8} width={72} height={4} rx={2} fill="var(--landing-border)" />
+        <rect x={4} y={8} width={50} height={4} rx={2} fill="var(--landing-bike)" opacity={0.6} />
+        {/* Time markers */}
+        <line x1={50} y1={6} x2={50} y2={16} stroke="var(--landing-accent)" strokeWidth={0.8} strokeDasharray="1 1" />
+        <text x={50} y={22} fontSize="4.5" fill="var(--landing-accent)" textAnchor="middle">km 82</text>
+        {/* Declining curve below */}
+        <path d="M4 28 C20 28, 30 29, 42 30 C50 31, 56 34, 62 36 C66 37, 72 38, 76 38" stroke="var(--landing-text)" strokeWidth={1.2} strokeLinecap="round" />
+        <text x={4} y={38} fontSize="4" fill="var(--landing-text-secondary)">450g</text>
+        <text x={66} y={34} fontSize="4" fill="var(--landing-accent)">0g</text>
       </svg>
     ),
   },
   {
     title: 'CdA Estimation',
-    description: 'Coeficiente aerodinámico estimado desde datos de campo.',
+    description: 'Tu coeficiente aerodinámico calculado desde potencia, velocidad y GPS. Sin túnel de viento.',
     svg: (
-      <svg viewBox="0 0 40 24" fill="none" className="w-10 h-6">
-        <path
-          d="M4 18 C8 18, 10 6, 20 6 C30 6, 34 14, 38 14"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-        />
-        <path
-          d="M20 6 L24 4 M20 6 L24 8"
-          stroke="currentColor"
-          strokeWidth={1}
-          strokeLinecap="round"
-          opacity={0.5}
-        />
+      <svg viewBox="0 0 80 40" fill="none" className="w-20 h-10">
+        {/* Streamline shape (aero profile) */}
+        <path d="M10 20 C16 12, 28 8, 40 8 C52 8, 64 12, 70 20 C64 28, 52 32, 40 32 C28 32, 16 28, 10 20" stroke="var(--landing-text)" strokeWidth={1.2} fill="var(--landing-text)" opacity={0.06} />
+        {/* Wind lines */}
+        <line x1={4} y1={16} x2={14} y2={16} stroke="var(--landing-text-secondary)" strokeWidth={0.6} opacity={0.4} />
+        <line x1={2} y1={20} x2={12} y2={20} stroke="var(--landing-text-secondary)" strokeWidth={0.6} opacity={0.4} />
+        <line x1={4} y1={24} x2={14} y2={24} stroke="var(--landing-text-secondary)" strokeWidth={0.6} opacity={0.4} />
+        {/* CdA value */}
+        <text x={40} y={22} fontSize="7" fill="var(--landing-text)" textAnchor="middle" fontFamily="var(--font-mono)">0.245</text>
+        <text x={40} y={28} fontSize="4" fill="var(--landing-text-secondary)" textAnchor="middle">m²</text>
       </svg>
     ),
   },
   {
     title: 'Brick Effect',
-    description: 'Impacto del ciclismo en tu ritmo de carrera — clave en triatlón.',
+    description: 'Cuánto te cuesta la transición bike→run. Mide el penalty en pace y cuánto tardas en estabilizarte.',
     svg: (
-      <svg viewBox="0 0 40 24" fill="none" className="w-10 h-6">
-        <path
-          d="M2 8 L18 8"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-        />
-        <path
-          d="M18 8 C20 8, 20 16, 22 16"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-        />
-        <path
-          d="M22 16 L38 12"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-        />
-        <circle cx={18} cy={8} r={2} fill="currentColor" opacity={0.3} />
+      <svg viewBox="0 0 80 40" fill="none" className="w-20 h-10">
+        {/* Bike segment (steady) */}
+        <path d="M4 14 L24 14" stroke="var(--landing-bike)" strokeWidth={1.5} strokeLinecap="round" />
+        {/* T2 transition zone */}
+        <rect x={24} y={4} width={8} height={32} fill="var(--landing-accent)" opacity={0.08} />
+        <text x={28} y={38} fontSize="4" fill="var(--landing-accent)" textAnchor="middle">T2</text>
+        {/* Run segment (spike then recovery) */}
+        <path d="M32 26 C36 28, 40 24, 48 20 C56 16, 64 14, 76 14" stroke="var(--landing-run)" strokeWidth={1.5} strokeLinecap="round" />
+        {/* Penalty arrow */}
+        <line x1={32} y1={14} x2={32} y2={26} stroke="var(--landing-text-secondary)" strokeWidth={0.6} strokeDasharray="1 1" />
+        <text x={34} y={22} fontSize="4" fill="var(--landing-text-secondary)">+45s/km</text>
       </svg>
     ),
   },
@@ -153,10 +155,10 @@ export default function FeatureGrid() {
           LO QUE NINGUNA PLATAFORMA TIENE
         </h2>
         <p
-          className="font-body text-lg mb-16"
+          className="font-body text-lg mb-10"
           style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
         >
-          Modelos fisiológicos que otros solo mencionan. Nosotros los calculamos.
+          Cada número te dice algo útil. Sin términos confusos. Sin misterio.
         </p>
 
         <div

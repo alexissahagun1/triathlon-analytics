@@ -46,7 +46,7 @@ export default function ThreeLayerDemo() {
           className="font-body mb-16 text-lg"
           style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
         >
-          Cada métrica se explica. Sin jerga. Sin misterio.
+          Toca cualquier número y te explica qué significa. Tan simple o tan profundo como quieras.
         </p>
 
         <div
