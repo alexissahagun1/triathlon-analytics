@@ -156,6 +156,19 @@ export interface HeatAltitudeCorrection {
   equivalentSeaLevelNP: number;
 }
 
+export interface BussoFFMResult {
+  /** Daily predicted performance values */
+  dailyPerformance: Array<{ day: number; fitness: number; fatigue: number; performance: number }>;
+  /** Fitness time constant (τ1, typically ~42 days) */
+  fitnessTC: number;
+  /** Base fatigue time constant (τ2, typically ~7 days) */
+  fatigueTC: number;
+  /** Peak performance day index */
+  peakPerformanceDay: number;
+  /** Current form (last day's performance - baseline) */
+  currentForm: number;
+}
+
 export interface InjuryRisk {
   acwr: number; // acute:chronic workload ratio
   monotony: number;

@@ -9,6 +9,10 @@ import { calcWBal } from './models/wbal.js';
 import { calcDurability } from './models/durability.js';
 import { calcLRBalanceDynamic } from './models/balance.js';
 import { calcEnvironmentCorrection } from './models/environment.js';
+import { calcDFAAlpha1 } from './models/dfa.js';
+import { calcMetabolicProfile } from './models/metabolic.js';
+import { calcCdA } from './models/aero.js';
+import { calcGlycogenDepletion } from './models/glycogen.js';
 
 /**
  * Full activity analysis — runs all metrics and models.
@@ -76,6 +80,20 @@ export function analyzeActivity(activity: Activity, config: AthleteConfig): Acti
   // Environment correction (use 5C correction for Garmin Edge sensors)
   const heatAltitudeCorrection = calcEnvironmentCorrection(np, avgAlt, avgTemp, 5);
 
+  // DFA alpha1 (requires RR intervals)
+  const dfaAlpha1 = calcDFAAlpha1(samples);
+
+  // Metabolic profile (requires CP/FTP)
+  const metabolicProfile = calcMetabolicProfile(config);
+
+  // Glycogen depletion (requires metabolic profile)
+  const glycogenEstimate = metabolicProfile
+    ? calcGlycogenDepletion(samples, metabolicProfile, cp)
+    : null;
+
+  // CdA estimation (requires speed, power, slope data)
+  const cdaEstimate = calcCdA(samples, config.weightKg);
+
   return {
     durationSecs,
     distanceKm: Math.round(distanceKm * 10) / 10,
@@ -105,14 +123,14 @@ export function analyzeActivity(activity: Activity, config: AthleteConfig): Acti
     decoupling,
 
     durability,
-    dfaAlpha1: null, // Requires RR intervals
+    dfaAlpha1,
     wBal,
     lrBalanceDynamic,
-    metabolicProfile: null, // Future: metabolic models
-    glycogenEstimate: null, // Depends on metabolicProfile
+    metabolicProfile,
+    glycogenEstimate,
     brickEffect: null, // Requires multi-activity analysis
     runFormDegradation: null, // Requires running dynamics data
-    cdaEstimate: null, // Future: aero models
+    cdaEstimate,
     heatAltitudeCorrection,
   };
 }

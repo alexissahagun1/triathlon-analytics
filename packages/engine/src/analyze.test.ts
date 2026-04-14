@@ -75,4 +75,27 @@ describe('analyzeActivity', () => {
       metrics.normalizedPower
     );
   });
+
+  it('includes metabolic profile', () => {
+    const metrics = analyzeActivity(activity, config);
+    expect(metrics.metabolicProfile).not.toBeNull();
+    expect(metrics.metabolicProfile!.vo2maxEstimate).toBeGreaterThan(50);
+    expect(metrics.metabolicProfile!.vlamax).toBeGreaterThan(0.1);
+    expect(metrics.metabolicProfile!.fatMaxWatts).toBeGreaterThan(0);
+    expect(metrics.metabolicProfile!.lactateCurve.length).toBeGreaterThan(5);
+  });
+
+  it('includes glycogen estimate', () => {
+    const metrics = analyzeActivity(activity, config);
+    expect(metrics.glycogenEstimate).not.toBeNull();
+    expect(metrics.glycogenEstimate!.totalCarbGrams).toBeGreaterThan(100);
+    expect(metrics.glycogenEstimate!.totalFatGrams).toBeGreaterThan(0);
+    expect(metrics.glycogenEstimate!.timeSeries.length).toBeGreaterThan(50);
+  });
+
+  it('DFA alpha1 returns null without RR data', () => {
+    const metrics = analyzeActivity(activity, config);
+    // Muru fixture has no rrIntervals, so dfaAlpha1 should be null
+    expect(metrics.dfaAlpha1).toBeNull();
+  });
 });
