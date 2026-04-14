@@ -248,9 +248,9 @@ export default function LandingPage() {
             className="font-heading text-4xl sm:text-5xl md:text-7xl lg:text-8xl max-w-5xl leading-[0.95]"
             style={{ color: '#FFFFFF', perspective: '600px', textShadow: '0 2px 8px rgba(0,0,0,0.6), 0 4px 30px rgba(0,0,0,0.4)' }}
           >
-            EL ANÁLISIS QUE USAN
+            NADA. PEDALEA.
             <br />
-            LOS PROS, PARA TODOS
+            CORRE. DESCIFRA.
           </h1>
           <p
             ref={subtitleRef}
