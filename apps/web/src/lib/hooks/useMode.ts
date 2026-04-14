@@ -17,7 +17,7 @@ interface ModeContextValue {
 
 const ModeContext = createContext<ModeContextValue>({
   mode: 'athlete',
-  theme: 'dark',
+  theme: 'light',
   toggleMode: () => {},
   toggleTheme: () => {},
   setMode: () => {},
@@ -26,7 +26,7 @@ const ModeContext = createContext<ModeContextValue>({
 
 export function ModeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>('athlete');
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
     const saved = localStorage.getItem('tibuai-mode') as Mode | null;
@@ -41,10 +41,10 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     localStorage.setItem('tibuai-theme', theme);
-    if (theme === 'light') {
-      document.documentElement.classList.add('light');
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('light');
+      document.documentElement.classList.remove('dark');
     }
   }, [theme]);
 
