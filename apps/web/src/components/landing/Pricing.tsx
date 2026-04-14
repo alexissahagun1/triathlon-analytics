@@ -1,0 +1,186 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const Check = () => (
+  <svg viewBox="0 0 16 16" className="w-4 h-4 inline-block" style={{ color: 'var(--landing-text)' }}>
+    <path d="M3 8.5L6.5 12L13 4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const Dash = () => (
+  <svg viewBox="0 0 16 16" className="w-4 h-4 inline-block" style={{ color: 'var(--landing-border)' }}>
+    <line x1={4} y1={8} x2={12} y2={8} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
+  </svg>
+);
+
+const tiers = [
+  {
+    name: 'Free',
+    price: '$0',
+    period: 'para siempre',
+    features: [
+      { text: 'Análisis de actividad básico', included: true },
+      { text: 'Potencia normalizada + IF', included: true },
+      { text: 'Narrativa IA (3/mes)', included: true },
+      { text: 'Durability Index', included: false },
+      { text: 'DFA α1 / VLamax', included: false },
+      { text: 'Exportación de datos', included: false },
+    ],
+    cta: 'Empieza gratis',
+    highlighted: false,
+  },
+  {
+    name: 'Athlete',
+    price: '$4.99',
+    period: '/mes',
+    features: [
+      { text: 'Todo en Free', included: true },
+      { text: 'Narrativa IA ilimitada', included: true },
+      { text: 'Durability Index', included: true },
+      { text: 'DFA α1 / VLamax', included: true },
+      { text: 'Glycogen + CdA', included: true },
+      { text: 'Exportación de datos', included: false },
+    ],
+    cta: 'Comenzar prueba',
+    highlighted: true,
+  },
+  {
+    name: 'Elite',
+    price: '$9.99',
+    period: '/mes',
+    features: [
+      { text: 'Todo en Athlete', included: true },
+      { text: '16 modelos completos', included: true },
+      { text: 'Brick Effect (triatlón)', included: true },
+      { text: 'Exportación CSV/JSON', included: true },
+      { text: 'API access', included: true },
+      { text: 'Soporte prioritario', included: true },
+    ],
+    cta: 'Comenzar prueba',
+    highlighted: false,
+  },
+];
+
+export default function Pricing() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) return;
+
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const cols = section.querySelectorAll('.pricing-col');
+    gsap.fromTo(
+      cols,
+      { opacity: 0, y: 30 },
+      {
+        opacity: 1,
+        y: 0,
+        stagger: 0.12,
+        duration: 0.6,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 70%',
+        },
+      }
+    );
+  }, []);
+
+  return (
+    <section ref={sectionRef} className="landing-section">
+      <div className="max-w-5xl mx-auto">
+        <h2
+          className="font-heading text-3xl md:text-5xl mb-4 text-center"
+          style={{ color: 'var(--landing-text)' }}
+        >
+          PRICING
+        </h2>
+        <p
+          className="font-body text-lg mb-16 text-center"
+          style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
+        >
+          Sin sorpresas. Sin contratos.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-0" style={{ border: '1px solid var(--landing-border)', borderRadius: '8px', overflow: 'hidden' }}>
+          {tiers.map((tier, i) => (
+            <div
+              key={tier.name}
+              className="pricing-col p-8 md:p-10"
+              style={{
+                background: tier.highlighted ? 'var(--landing-surface)' : 'var(--landing-bg)',
+                borderRight: i < 2 ? '1px solid var(--landing-border)' : 'none',
+              }}
+            >
+              <p
+                className="font-heading text-sm tracking-widest mb-6"
+                style={{ color: tier.highlighted ? 'var(--landing-accent)' : 'var(--landing-text-secondary)' }}
+              >
+                {tier.name.toUpperCase()}
+              </p>
+
+              <div className="mb-8">
+                <span
+                  className="font-data text-4xl md:text-5xl font-semibold"
+                  style={{ color: 'var(--landing-text)' }}
+                >
+                  {tier.price}
+                </span>
+                <span
+                  className="font-body text-sm ml-1"
+                  style={{ color: 'var(--landing-text-secondary)' }}
+                >
+                  {tier.period}
+                </span>
+              </div>
+
+              <ul className="space-y-3 mb-10">
+                {tier.features.map((f) => (
+                  <li key={f.text} className="flex items-center gap-3">
+                    {f.included ? <Check /> : <Dash />}
+                    <span
+                      className="font-body text-sm"
+                      style={{
+                        color: f.included ? 'var(--landing-text)' : 'var(--landing-text-secondary)',
+                        fontWeight: 300,
+                        opacity: f.included ? 1 : 0.5,
+                      }}
+                    >
+                      {f.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                className="font-body text-sm w-full py-3 rounded-full cursor-pointer transition-opacity hover:opacity-90"
+                style={{
+                  background: tier.highlighted ? 'var(--landing-accent)' : 'transparent',
+                  color: tier.highlighted ? '#FFFFFF' : 'var(--landing-text)',
+                  border: tier.highlighted ? 'none' : '1px solid var(--landing-border)',
+                }}
+              >
+                {tier.cta}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <p
+          className="font-body text-sm text-center mt-8"
+          style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
+        >
+          TrainingPeaks cobra $11.25/mes por menos.
+        </p>
+      </div>
+    </section>
+  );
+}

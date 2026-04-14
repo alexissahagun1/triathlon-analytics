@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import ClientProviders from "./providers";
+import { firaSans, firaCode } from "./fonts";
+import { barlowCondensed, jetbrainsMono } from "./(landing)/fonts";
 
 export const metadata: Metadata = {
   title: "TibuAI",
@@ -13,17 +14,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="h-full" suppressHydrationWarning>
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-          crossOrigin=""
-        />
-      </head>
+    <html
+      lang="es"
+      className={`h-full ${firaSans.variable} ${firaCode.variable} ${barlowCondensed.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head />
       <body className="min-h-full bg-surface-0 text-text-1 grain">
-        <ClientProviders>{children}</ClientProviders>
+        {children}
       </body>
     </html>
   );

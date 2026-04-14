@@ -1,0 +1,106 @@
+/* Landing page brand system — light mode default */
+
+:root {
+  --landing-bg: #FAFAF9;
+  --landing-surface: #FFFFFF;
+  --landing-text: #1C1917;
+  --landing-text-secondary: #78716C;
+  --landing-accent: #D45B45;
+  --landing-border: #E7E5E4;
+  --landing-swim: #0284C7;
+  --landing-bike: #16A34A;
+  --landing-run: #EA580C;
+  --landing-particle: #D4D0CB;
+}
+
+.dark {
+  --landing-bg: #0C0E14;
+  --landing-surface: #161820;
+  --landing-text: #E8E5E0;
+  --landing-text-secondary: #8B8580;
+  --landing-accent: #E07055;
+  --landing-border: #2A2D35;
+  --landing-swim: #38BDF8;
+  --landing-bike: #4ADE80;
+  --landing-run: #FB923C;
+  --landing-particle: #3A3530;
+}
+
+.landing-body {
+  background: var(--landing-bg);
+  color: var(--landing-text);
+  font-family: var(--font-display), 'Fira Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.font-heading {
+  font-family: var(--font-heading), 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.font-body {
+  font-family: var(--font-display), 'Fira Sans', sans-serif;
+}
+
+.landing-body .font-data {
+  font-family: var(--font-mono), 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grain overlay */
+.landing-body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.012;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+::selection {
+  background: rgba(212, 91, 69, 0.15);
+  color: #D45B45;
+}
+
+:focus-visible {
+  outline: 2px solid var(--landing-accent);
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--landing-border); border-radius: 2px; }
+
+/* Section spacing */
+.landing-section {
+  padding: 6rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .landing-section {
+    padding: 8rem 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-section {
+    padding: 10rem 2rem;
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
