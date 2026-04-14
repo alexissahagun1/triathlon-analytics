@@ -13,12 +13,13 @@ export default function Footer() {
           className="font-body text-sm mb-6"
           style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
         >
-          El analisis que usan los pros, para todos.
+          El análisis que usan los pros, para todos.
         </p>
         <a
           href="https://tibu-ai.vercel.app"
-          className="font-data text-xs transition-opacity hover:opacity-70"
+          className="font-data text-xs transition-colors hover:opacity-70"
           style={{ color: 'var(--landing-text-secondary)' }}
+          aria-label="Ir a TibuAI"
         >
           tibu-ai.vercel.app
         </a>

@@ -4,35 +4,38 @@ import { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { Observer } from 'gsap/Observer';
 import Footer from '@/components/landing/Footer';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText, Observer);
 
 const FlowField = dynamic(() => import('@/components/landing/FlowField'), {
   ssr: false,
 });
 const PowerCurveReveal = dynamic(
   () => import('@/components/landing/PowerCurveReveal'),
-  { ssr: false }
+  { ssr: false, loading: () => <div style={{ minHeight: '400px' }} /> }
 );
 const ThreeLayerDemo = dynamic(
   () => import('@/components/landing/ThreeLayerDemo'),
-  { ssr: false }
+  { ssr: false, loading: () => <div style={{ minHeight: '400px' }} /> }
 );
 const FeatureGrid = dynamic(
   () => import('@/components/landing/FeatureGrid'),
-  { ssr: false }
+  { ssr: false, loading: () => <div style={{ minHeight: '400px' }} /> }
 );
 const CoachAthleteSplit = dynamic(
   () => import('@/components/landing/CoachAthleteSplit'),
-  { ssr: false }
+  { ssr: false, loading: () => <div style={{ minHeight: '400px' }} /> }
 );
 const StatsCounter = dynamic(
   () => import('@/components/landing/StatsCounter'),
-  { ssr: false }
+  { ssr: false, loading: () => <div style={{ minHeight: '200px' }} /> }
 );
 const Pricing = dynamic(() => import('@/components/landing/Pricing'), {
   ssr: false,
+  loading: () => <div style={{ minHeight: '400px' }} />,
 });
 
 function SectionDivider() {
@@ -69,8 +72,40 @@ function SectionDivider() {
 export default function LandingPage() {
   const heroContentRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
   const dataStripRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef<HTMLDivElement>(null);
+  const heroCtaRef = useRef<HTMLAnchorElement>(null);
+  const navCtaRef = useRef<HTMLAnchorElement>(null);
+
+  // Magnetic hover effect for CTA buttons
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) return;
+
+    const cleanups: (() => void)[] = [];
+
+    [heroCtaRef.current, navCtaRef.current].forEach((el) => {
+      if (!el) return;
+      const onMove = (e: MouseEvent) => {
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        gsap.to(el, { x: x * 0.2, y: y * 0.2, duration: 0.3, ease: 'power2.out' });
+      };
+      const onLeave = () => {
+        gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
+      };
+      el.addEventListener('mousemove', onMove);
+      el.addEventListener('mouseleave', onLeave);
+      cleanups.push(() => {
+        el.removeEventListener('mousemove', onMove);
+        el.removeEventListener('mouseleave', onLeave);
+      });
+    });
+
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -92,8 +127,21 @@ export default function LandingPage() {
         });
       }
 
-      // Hero headline parallax — moves slower than flow field
+      // SplitText on hero headline — char-by-char reveal
       if (headlineRef.current) {
+        const split = new SplitText(headlineRef.current, { type: 'chars,words' });
+        gsap.set(split.chars, { opacity: 0, y: 40, rotateX: -40 });
+        gsap.to(split.chars, {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          stagger: 0.02,
+          duration: 0.8,
+          ease: 'expo.out',
+          delay: 0.1,
+        });
+
+        // Parallax — moves slower than flow field
         gsap.to(headlineRef.current, {
           y: 80,
           ease: 'none',
@@ -106,19 +154,45 @@ export default function LandingPage() {
         });
       }
 
-      // Data preview strip — staggered fade-up on load (immediate, not scroll)
+      // Subtitle blur-to-clear reveal
+      if (subtitleRef.current) {
+        gsap.fromTo(
+          subtitleRef.current,
+          { opacity: 0, y: 20, filter: 'blur(8px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, ease: 'expo.out', delay: 0.6 }
+        );
+      }
+
+      // Data preview strip — staggered from center with expo easing
       if (dataStripRef.current) {
         const items = dataStripRef.current.children;
-        gsap.set(items, { opacity: 0, y: 20 });
+        gsap.set(items, { opacity: 0, y: 20, scale: 0.95 });
         gsap.to(items, {
           opacity: 1,
           y: 0,
-          stagger: 0.1,
-          duration: 0.6,
-          ease: 'power2.out',
-          delay: 0.3,
+          scale: 1,
+          stagger: { each: 0.08, from: 'center' },
+          duration: 0.7,
+          ease: 'back.out(1.2)',
+          delay: 0.8,
         });
       }
+
+      // Scroll velocity skew on sections
+      Observer.create({
+        target: window,
+        type: 'scroll',
+        onChangeY: (self) => {
+          const velocity = self.velocityY || 0;
+          const skewAmount = Math.max(-3, Math.min(3, velocity / -800));
+          gsap.to('.skewable', {
+            skewY: skewAmount,
+            duration: 0.3,
+            ease: 'power3.out',
+            overwrite: true,
+          });
+        },
+      });
     });
 
     return () => ctx.revert();
@@ -138,9 +212,10 @@ export default function LandingPage() {
             <span style={{ color: 'var(--landing-accent)' }}>AI</span>
           </p>
           <a
+            ref={navCtaRef}
             href="#pricing"
             className="cta-glow font-body text-sm px-6 py-2.5 rounded-full transition-opacity hover:opacity-90"
-            style={{ background: 'var(--landing-accent)', color: '#FFFFFF' }}
+            style={{ background: 'var(--landing-accent)', color: '#FFFFFF', display: 'inline-block' }}
           >
             Empieza gratis
           </a>
@@ -154,19 +229,21 @@ export default function LandingPage() {
           <h1
             ref={headlineRef}
             className="font-heading text-4xl sm:text-5xl md:text-7xl lg:text-8xl max-w-5xl leading-[0.95]"
-            style={{ color: 'var(--landing-text)' }}
+            style={{ color: 'var(--landing-text)', perspective: '600px' }}
           >
-            EL ANALISIS QUE USAN
+            EL ANÁLISIS QUE USAN
             <br />
             LOS PROS, PARA TODOS
           </h1>
           <p
+            ref={subtitleRef}
             className="font-body text-lg md:text-xl mt-6 max-w-xl"
             style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
           >
-            16 modelos de fisiologia deportiva. Explicados en tu idioma.
+            16 modelos de fisiología deportiva. Explicados en tu idioma.
           </p>
           <a
+            ref={heroCtaRef}
             href="#pricing"
             className="cta-glow font-body text-sm mt-10 px-8 py-3.5 rounded-full transition-opacity hover:opacity-90 inline-block"
             style={{ background: 'var(--landing-accent)', color: '#FFFFFF' }}
@@ -284,27 +361,37 @@ export default function LandingPage() {
       <SectionDivider />
 
       {/* Section 2: Los datos no mienten */}
-      <PowerCurveReveal />
+      <div className="skewable">
+        <PowerCurveReveal />
+      </div>
 
       <SectionDivider />
 
       {/* Section 3: 3 capas de profundidad */}
-      <ThreeLayerDemo />
+      <div className="skewable">
+        <ThreeLayerDemo />
+      </div>
 
       <SectionDivider />
 
       {/* Section 4: Lo que ninguna plataforma tiene */}
-      <FeatureGrid />
+      <div className="skewable">
+        <FeatureGrid />
+      </div>
 
       <SectionDivider />
 
       {/* Section 5: Coach o atleta */}
-      <CoachAthleteSplit />
+      <div className="skewable">
+        <CoachAthleteSplit />
+      </div>
 
       <SectionDivider />
 
       {/* Section 6: Stats counter */}
-      <StatsCounter />
+      <div className="skewable">
+        <StatsCounter />
+      </div>
 
       <SectionDivider />
 

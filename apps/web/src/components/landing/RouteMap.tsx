@@ -132,25 +132,30 @@ export default function RouteMap() {
 
       // Slow auto-rotate for immersive feel
       let bearing = 30;
+      let rafId = 0;
+      let rotating = true;
       function rotate() {
-        if (!mapRef.current) return;
+        if (!rotating || !mapRef.current) return;
         bearing += 0.05;
         mapRef.current.setBearing(bearing);
-        requestAnimationFrame(rotate);
+        rafId = requestAnimationFrame(rotate);
       }
 
       // Start rotation after a short delay
       const timer = setTimeout(rotate, 1000);
 
       // Stop rotation on user interaction
-      map.on('mousedown', () => {
-        mapRef.current = null; // stops the rotate loop
-      });
-      map.on('touchstart', () => {
-        mapRef.current = null;
-      });
+      const stopRotation = () => {
+        rotating = false;
+        cancelAnimationFrame(rafId);
+      };
+      map.on('mousedown', stopRotation);
+      map.on('touchstart', stopRotation);
 
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+        stopRotation();
+      };
     });
 
     return () => {
@@ -163,7 +168,9 @@ export default function RouteMap() {
     <div
       ref={containerRef}
       className="w-full rounded-lg overflow-hidden"
-      style={{ height: '220px' }}
+      style={{ height: '220px', boxShadow: 'var(--landing-shadow-card)' }}
+      role="img"
+      aria-label="Mapa 3D de ruta ciclista en Guadalajara"
     />
   );
 }

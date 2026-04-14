@@ -131,7 +131,7 @@ export default function Pricing() {
           className="font-heading text-3xl md:text-5xl mb-4 text-center"
           style={{ color: 'var(--landing-text)' }}
         >
-          PRICING
+          PRECIOS
         </h2>
         <p
           className="font-body text-lg mb-16 text-center"
