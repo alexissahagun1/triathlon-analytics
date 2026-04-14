@@ -1,4 +1,7 @@
+import { createAdminClient } from './supabase/admin.js';
 import type { SupabaseClient } from '@supabase/supabase-js';
+
+const supabase = createAdminClient();
 
 export interface AthleteSummaryMetrics {
   lastActivityDate: string | null;
