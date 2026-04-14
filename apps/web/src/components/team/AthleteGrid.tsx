@@ -52,9 +52,21 @@ function timeAgo(date: string | null): string {
 }
 
 export default function AthleteGrid({ athletes }: { athletes: AthleteOverview[] }) {
+  // Sort: red flags first, then by injury risk level, then alphabetical
+  const sorted = [...athletes].sort((a, b) => {
+    const riskOrder = { very_high: 0, high: 1, moderate: 2, low: 3 };
+    const aFlags = a.redFlags.length > 0 ? -1 : 0;
+    const bFlags = b.redFlags.length > 0 ? -1 : 0;
+    if (aFlags !== bFlags) return aFlags - bFlags;
+    const aRisk = riskOrder[a.injuryRiskLevel] ?? 3;
+    const bRisk = riskOrder[b.injuryRiskLevel] ?? 3;
+    if (aRisk !== bRisk) return aRisk - bRisk;
+    return a.name.localeCompare(b.name);
+  });
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      {athletes.map((a, i) => (
+      {sorted.map((a, i) => (
         <motion.div
           key={a.id}
           initial={{ opacity: 0, y: 10 }}
@@ -94,7 +106,7 @@ export default function AthleteGrid({ athletes }: { athletes: AthleteOverview[] 
               </div>
               <div>
                 <p className="text-xs text-text-muted">TSB</p>
-                <p className={`text-sm font-bold ${a.tsb > 0 ? 'text-positive' : a.tsb < -20 ? 'text-negative' : 'text-warning'}`}>
+                <p className={`text-sm font-bold ${a.tsb > 5 ? 'text-positive' : a.tsb < -10 ? 'text-negative' : 'text-warning'}`}>
                   {a.tsb > 0 ? '+' : ''}{Math.round(a.tsb)}
                 </p>
               </div>

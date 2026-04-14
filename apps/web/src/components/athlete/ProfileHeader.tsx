@@ -54,7 +54,7 @@ export default function ProfileHeader({ name, weightKg, ftp, ctl, atl, tsb, team
             </div>
             <div className="text-center">
               <p className="text-xs text-text-muted">TSB</p>
-              <p className={`text-lg font-bold ${(tsb || 0) > 0 ? 'text-positive' : (tsb || 0) < -20 ? 'text-negative' : 'text-warning'}`}>
+              <p className={`text-lg font-bold ${(tsb || 0) > 5 ? 'text-positive' : (tsb || 0) < -10 ? 'text-negative' : 'text-warning'}`}>
                 {(tsb || 0) > 0 ? '+' : ''}{Math.round(tsb || 0)}
               </p>
             </div>
