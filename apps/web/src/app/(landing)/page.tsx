@@ -189,7 +189,48 @@ export default function LandingPage() {
       <div ref={scrollProgressRef} className="scroll-progress" />
 
       {/* Section 1: Hero */}
-      <section className="relative min-h-[85vh] flex flex-col">
+      <section className="relative min-h-[85vh] flex flex-col overflow-hidden">
+        {/* Photo strip background — swim/bike/run/finish, blurred + desaturated */}
+        <div className="absolute inset-0 z-0">
+          <div className="flex h-full">
+            {[
+              'https://images.unsplash.com/photo-1628689529124-3e0db67e984c?w=800&q=60&auto=format',
+              'https://images.unsplash.com/photo-1510005294384-c03e247f0542?w=800&q=60&auto=format',
+              'https://images.unsplash.com/photo-1533547477463-bcffb9ef386d?w=800&q=60&auto=format',
+              'https://images.unsplash.com/photo-1596460658047-1826d5921c56?w=800&q=60&auto=format',
+            ].map((src, i) => (
+              <div key={i} className="flex-1 h-full overflow-hidden">
+                <img
+                  src={src}
+                  alt=""
+                  aria-hidden="true"
+                  className="w-full h-full object-cover"
+                  style={{ filter: 'blur(8px) saturate(0.15) brightness(0.7)', transform: 'scale(1.1)' }}
+                  loading="eager"
+                />
+              </div>
+            ))}
+          </div>
+          {/* Gradient overlay for text legibility */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `
+                linear-gradient(to bottom, var(--landing-bg) 0%, transparent 20%, transparent 70%, var(--landing-bg) 100%),
+                linear-gradient(to right, var(--landing-bg) 0%, transparent 15%, transparent 85%, var(--landing-bg) 100%)
+              `,
+              opacity: 0.85,
+            }}
+          />
+          {/* Center vignette for text area */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `radial-gradient(ellipse at 50% 45%, var(--landing-bg) 20%, transparent 70%)`,
+              opacity: 0.7,
+            }}
+          />
+        </div>
         {/* Nav */}
         <nav className="relative z-10 flex items-center justify-between px-6 md:px-10 py-6">
           <p className="font-heading text-xl tracking-wider">
