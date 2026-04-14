@@ -1,17 +1,12 @@
 'use client';
 
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts';
+import { fmtTime } from '@/lib/utils';
 
 interface WBalResult {
   timeSeries: Array<{ secs: number; wBal: number }>;
   minWBal: number;
   timeBelow25Pct: number;
-}
-
-function fmtTime(secs: number): string {
-  const h = Math.floor(secs / 3600);
-  const m = Math.floor((secs % 3600) / 60);
-  return h > 0 ? `${h}:${m.toString().padStart(2, '0')}` : `${m}m`;
 }
 
 export default function WBalChart({ wBal, wPrime = 20000 }: { wBal: WBalResult; wPrime?: number }) {

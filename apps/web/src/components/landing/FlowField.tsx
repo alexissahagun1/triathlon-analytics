@@ -122,12 +122,12 @@ export default function FlowField() {
 
       // Semi-transparent overlay for trails
       ctx!.fillStyle = bgColor;
-      ctx!.globalAlpha = 0.04;
+      ctx!.globalAlpha = 0.02;
       ctx!.fillRect(0, 0, w, h);
       ctx!.globalAlpha = 1;
 
       ctx!.strokeStyle = particleColor;
-      ctx!.lineWidth = 0.8;
+      ctx!.lineWidth = 1.2;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -164,7 +164,7 @@ export default function FlowField() {
           p.life = Math.random() * 200 + 100;
         }
 
-        ctx!.globalAlpha = Math.min(p.life / 30, 1) * 0.12;
+        ctx!.globalAlpha = Math.min(p.life / 30, 1) * 0.35;
         ctx!.beginPath();
         ctx!.moveTo(p.prevX, p.prevY);
         ctx!.lineTo(p.x, p.y);
@@ -191,7 +191,7 @@ export default function FlowField() {
     <canvas
       ref={canvasRef}
       className="absolute inset-0 w-full h-full"
-      style={{ opacity: 0.7 }}
+      style={{ opacity: 1 }}
       aria-hidden="true"
     />
   );

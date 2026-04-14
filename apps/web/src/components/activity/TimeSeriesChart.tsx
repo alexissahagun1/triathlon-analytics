@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { fmtTime } from '@/lib/utils';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -36,12 +37,6 @@ const channels = [
   { key: 'alt', label: 'Altitud', color: 'var(--ch-elevation)', unit: 'm', area: true },
   { key: 'temp', label: 'Temp', color: 'var(--ch-temp)', unit: '\u00b0C' },
 ];
-
-function fmtTime(secs: number): string {
-  const h = Math.floor(secs / 3600);
-  const m = Math.floor((secs % 3600) / 60);
-  return h > 0 ? `${h}:${m.toString().padStart(2, '0')}` : `${m}m`;
-}
 
 export default function TimeSeriesChart({ samples, laps, onHover }: TimeSeriesChartProps) {
   const [active, setActive] = useState<Set<string>>(new Set(['watts', 'hr', 'alt']));

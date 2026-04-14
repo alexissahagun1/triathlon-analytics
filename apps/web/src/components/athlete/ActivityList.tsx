@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { fmtDuration } from '@/lib/utils';
 
 interface Activity {
   id: string;
@@ -13,12 +14,6 @@ interface Activity {
 
 const sportDot: Record<string, string> = { swim: 'bg-ch-swim', bike: 'bg-ch-bike', run: 'bg-ch-run' };
 const sportLabel: Record<string, string> = { swim: 'Natacion', bike: 'Ciclismo', run: 'Running' };
-
-function fmt(s: number): string {
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  return h > 0 ? `${h}h${m.toString().padStart(2, '0')}` : `${m}m`;
-}
 
 export default function ActivityList({ activities }: { activities: Activity[] }) {
   if (!activities?.length) {
@@ -52,7 +47,7 @@ export default function ActivityList({ activities }: { activities: Activity[] })
                   {d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
                 </span>
                 <span className="text-[10px] font-data text-text-3">{act.distanceKm.toFixed(1)}km</span>
-                <span className="text-[10px] font-data text-text-4">{fmt(act.durationSecs)}</span>
+                <span className="text-[10px] font-data text-text-4">{fmtDuration(act.durationSecs)}</span>
               </Link>
             </motion.div>
           );

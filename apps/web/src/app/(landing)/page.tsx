@@ -73,6 +73,37 @@ export default function LandingPage() {
           >
             Empieza gratis
           </a>
+
+          {/* Data preview strip — shows this isn't just a marketing page */}
+          <div className="mt-16 flex items-center gap-8 md:gap-12 font-data text-xs tracking-wider" style={{ color: 'var(--landing-text-secondary)' }}>
+            <div className="text-center">
+              <span className="block text-2xl md:text-3xl font-semibold" style={{ color: 'var(--landing-text)' }}>237<span className="text-sm ml-0.5">W</span></span>
+              <span className="uppercase tracking-widest">NP</span>
+            </div>
+            <div style={{ width: '1px', height: '40px', background: 'var(--landing-border)' }} />
+            <div className="text-center">
+              <span className="block text-2xl md:text-3xl font-semibold" style={{ color: 'var(--landing-text)' }}>9.4<span className="text-sm ml-0.5">%</span></span>
+              <span className="uppercase tracking-widest">Decoupling</span>
+            </div>
+            <div style={{ width: '1px', height: '40px', background: 'var(--landing-border)' }} />
+            <div className="text-center">
+              <span className="block text-2xl md:text-3xl font-semibold" style={{ color: 'var(--landing-text)' }}>72</span>
+              <span className="uppercase tracking-widest">Durability</span>
+            </div>
+            <div className="hidden md:block" style={{ width: '1px', height: '40px', background: 'var(--landing-border)' }} />
+            <div className="hidden md:block text-center">
+              <span className="block text-2xl md:text-3xl font-semibold" style={{ color: 'var(--landing-swim)' }}>S</span>
+              <span className="uppercase tracking-widest">Swim</span>
+            </div>
+            <div className="hidden md:block text-center">
+              <span className="block text-2xl md:text-3xl font-semibold" style={{ color: 'var(--landing-bike)' }}>B</span>
+              <span className="uppercase tracking-widest">Bike</span>
+            </div>
+            <div className="hidden md:block text-center">
+              <span className="block text-2xl md:text-3xl font-semibold" style={{ color: 'var(--landing-run)' }}>R</span>
+              <span className="uppercase tracking-widest">Run</span>
+            </div>
+          </div>
         </div>
 
         {/* Flow field canvas — sits behind content */}

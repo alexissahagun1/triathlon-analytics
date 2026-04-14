@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, startTransition } from 'react';
 import React from 'react';
 
 type Mode = 'athlete' | 'coach';
@@ -17,7 +17,7 @@ interface ModeContextValue {
 
 const ModeContext = createContext<ModeContextValue>({
   mode: 'athlete',
-  theme: 'light',
+  theme: 'dark',
   toggleMode: () => {},
   toggleTheme: () => {},
   setMode: () => {},
@@ -25,14 +25,14 @@ const ModeContext = createContext<ModeContextValue>({
 });
 
 export function ModeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setMode] = useState<Mode>('athlete');
-  const [theme, setTheme] = useState<Theme>('light');
+  const [mode, setModeState] = useState<Mode>('athlete');
+  const [theme, setThemeState] = useState<Theme>('dark');
 
   useEffect(() => {
     const saved = localStorage.getItem('tibuai-mode') as Mode | null;
-    if (saved) setMode(saved);
+    if (saved) setModeState(saved);
     const savedTheme = localStorage.getItem('tibuai-theme') as Theme | null;
-    if (savedTheme) setTheme(savedTheme);
+    if (savedTheme) setThemeState(savedTheme);
   }, []);
 
   useEffect(() => {
@@ -41,15 +41,28 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     localStorage.setItem('tibuai-theme', theme);
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
+    if (theme === 'light') {
+      document.documentElement.classList.add('light');
     } else {
-      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.remove('light');
     }
   }, [theme]);
 
-  const toggleMode = useCallback(() => setMode(m => m === 'athlete' ? 'coach' : 'athlete'), []);
-  const toggleTheme = useCallback(() => setTheme(t => t === 'dark' ? 'light' : 'dark'), []);
+  const setMode = useCallback((m: Mode) => {
+    startTransition(() => setModeState(m));
+  }, []);
+
+  const setTheme = useCallback((t: Theme) => {
+    startTransition(() => setThemeState(t));
+  }, []);
+
+  const toggleMode = useCallback(() => {
+    startTransition(() => setModeState(m => m === 'athlete' ? 'coach' : 'athlete'));
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    startTransition(() => setThemeState(t => t === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   return React.createElement(ModeContext.Provider, {
     value: { mode, theme, toggleMode, toggleTheme, setMode, setTheme },

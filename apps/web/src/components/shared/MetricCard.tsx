@@ -29,11 +29,14 @@ export default function MetricCard({ label, value, unit, layer2, layer3, accent,
 
   return (
     <div
-      className={`group ${canExpand ? 'cursor-pointer' : ''}`}
+      className={`group min-h-[44px] ${canExpand ? 'cursor-pointer' : ''}`}
       onClick={() => {
         if (!canExpand) return;
         setDepth(d => (d + 1) % (layer3 ? 3 : 2));
       }}
+      role={canExpand ? 'button' : undefined}
+      tabIndex={canExpand ? 0 : undefined}
+      onKeyDown={canExpand ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDepth(d => (d + 1) % (layer3 ? 3 : 2)); } } : undefined}
     >
       {/* Label */}
       <div className="flex items-center gap-1.5 mb-1">
@@ -41,7 +44,7 @@ export default function MetricCard({ label, value, unit, layer2, layer3, accent,
           {label}
         </span>
         {canExpand && (
-          <span className="w-3 h-3 rounded-full border border-border-2 flex items-center justify-center text-[7px] text-text-4 opacity-0 group-hover:opacity-100 transition-opacity">
+          <span className="w-3.5 h-3.5 rounded-full border border-border-2 flex items-center justify-center text-[7px] text-text-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
             ?
           </span>
         )}
@@ -87,9 +90,14 @@ export default function MetricCard({ label, value, unit, layer2, layer3, accent,
         )}
       </AnimatePresence>
 
-      {/* Coach tooltip */}
+      {/* Coach mode: 1-line hover tooltip */}
       {mode === 'coach' && layer2 && (
-        <p className="text-[9px] text-text-4 mt-0.5 truncate">{layer2.slice(0, 60)}...</p>
+        <div className="relative group/tip">
+          <p className="text-[9px] text-text-4 mt-0.5 truncate cursor-default">{layer2.split('.')[0]}</p>
+          <span className="absolute left-0 bottom-full mb-1 hidden group-hover/tip:block z-10 bg-surface-3 border border-border-2 rounded px-2.5 py-1.5 text-[10px] text-text-2 max-w-[320px] overflow-hidden text-ellipsis shadow-lg pointer-events-none" style={{ fontFamily: 'var(--font-sans)' }}>
+            {layer2.split('.').slice(0, 2).join('.')}
+          </span>
+        </div>
       )}
     </div>
   );

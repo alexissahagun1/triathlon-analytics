@@ -1,91 +1,95 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Foundation — light mode (default) */
-  --surface-0: #F8FAFC;
-  --surface-1: #FFFFFF;
-  --surface-2: #F1F5F9;
-  --surface-3: #E2E8F0;
-  --surface-4: #CBD5E1;
+  /* Foundation — OLED dark default */
+  --surface-0: #050A12;
+  --surface-1: #0A1220;
+  --surface-2: #101A2E;
+  --surface-3: #18243A;
+  --surface-4: #1F2E48;
 
   /* Text hierarchy */
+  --text-1: #E8EDF5;
+  --text-2: #8FA3BF;
+  --text-3: #5A7194;
+  --text-4: #344863;
+
+  /* Accent — amber-orange CTA (WCAG 3:1 on dark) */
+  --accent: #F97316;
+  --accent-bright: #FB923C;
+  --accent-dim: rgba(249, 115, 22, 0.12);
+  --accent-muted: rgba(249, 115, 22, 0.06);
+
+  /* Data blue */
+  --data-blue: #2563EB;
+  --data-blue-bright: #3B82F6;
+
+  /* Semantic */
+  --positive: #10B981;
+  --positive-dim: rgba(16, 185, 129, 0.12);
+  --warning: #F59E0B;
+  --warning-dim: rgba(245, 158, 11, 0.12);
+  --danger: #F43F5E;
+  --danger-dim: rgba(244, 63, 94, 0.12);
+
+  /* Sport channels */
+  --ch-swim: #3B82F6;
+  --ch-bike: #22C55E;
+  --ch-run: #EF4444;
+
+  /* Data channels */
+  --ch-power: #F97316;
+  --ch-hr: #F43F5E;
+  --ch-cadence: #A78BFA;
+  --ch-elevation: #22C55E;
+  --ch-temp: #F59E0B;
+  --ch-speed: #3B82F6;
+
+  /* Borders */
+  --border-1: rgba(136, 180, 230, 0.06);
+  --border-2: rgba(136, 180, 230, 0.10);
+  --border-3: rgba(136, 180, 230, 0.18);
+
+  /* Type — next/font injects these CSS variables */
+  --font-sans: var(--font-display, 'Fira Sans', sans-serif);
+  --font-mono: var(--font-data, 'Fira Code', monospace);
+}
+
+.light {
+  --surface-0: #F0F4F8;
+  --surface-1: #E2E8F0;
+  --surface-2: #D5DDE8;
+  --surface-3: #C7D1DE;
+  --surface-4: #B8C4D4;
   --text-1: #0F172A;
   --text-2: #475569;
   --text-3: #94A3B8;
   --text-4: #CBD5E1;
-
-  /* Accent — teal (WCAG AA on white) */
-  --accent: #0E7490;
-  --accent-bright: #0891B2;
-  --accent-dim: rgba(14, 116, 144, 0.12);
-  --accent-muted: rgba(14, 116, 144, 0.05);
-
-  /* Semantic */
+  --border-1: rgba(15, 23, 42, 0.06);
+  --border-2: rgba(15, 23, 42, 0.10);
+  --border-3: rgba(15, 23, 42, 0.18);
+  --accent: #C2410C;
+  --accent-bright: #EA580C;
+  --accent-dim: rgba(194, 65, 12, 0.10);
+  --accent-muted: rgba(194, 65, 12, 0.05);
+  --data-blue: #1D4ED8;
+  --data-blue-bright: #2563EB;
   --positive: #059669;
   --positive-dim: rgba(5, 150, 105, 0.10);
   --warning: #D97706;
   --warning-dim: rgba(217, 119, 6, 0.10);
   --danger: #DC2626;
   --danger-dim: rgba(220, 38, 38, 0.10);
-
-  /* Sport channels */
   --ch-swim: #0284C7;
   --ch-bike: #059669;
-  --ch-run: #EA580C;
-
-  /* Data channels */
-  --ch-power: #0E7490;
+  --ch-run: #DC2626;
+  --ch-power: #C2410C;
   --ch-hr: #DC2626;
   --ch-cadence: #7C3AED;
   --ch-elevation: #059669;
   --ch-temp: #EA580C;
   --ch-speed: #D97706;
-
-  /* Borders */
-  --border-1: rgba(15, 23, 42, 0.06);
-  --border-2: rgba(15, 23, 42, 0.10);
-  --border-3: rgba(15, 23, 42, 0.16);
-
-  /* Type */
-  --font-display: 'Inter', sans-serif;
-  --font-data: 'JetBrains Mono', monospace;
-}
-
-.dark {
-  /* Foundation — deep ocean */
-  --surface-0: #0A1628;
-  --surface-1: #0E1D33;
-  --surface-2: #132640;
-  --surface-3: #1A304D;
-  --surface-4: #223B5A;
-  --text-1: #E8EDF5;
-  --text-2: #8FA3BF;
-  --text-3: #5A7194;
-  --text-4: #344863;
-  --accent: #00D4FF;
-  --accent-bright: #5CE5FF;
-  --accent-dim: rgba(0, 212, 255, 0.12);
-  --accent-muted: rgba(0, 212, 255, 0.06);
-  --positive: #34D399;
-  --positive-dim: rgba(52, 211, 153, 0.12);
-  --warning: #FBBF24;
-  --warning-dim: rgba(251, 191, 36, 0.12);
-  --danger: #F87171;
-  --danger-dim: rgba(248, 113, 113, 0.12);
-  --ch-swim: #38BDF8;
-  --ch-bike: #34D399;
-  --ch-run: #FB923C;
-  --ch-power: #00D4FF;
-  --ch-hr: #F87171;
-  --ch-cadence: #A78BFA;
-  --ch-elevation: #34D399;
-  --ch-temp: #FB923C;
-  --ch-speed: #FBBF24;
-  --border-1: rgba(136, 180, 230, 0.06);
-  --border-2: rgba(136, 180, 230, 0.10);
-  --border-3: rgba(136, 180, 230, 0.16);
 }
 
 @theme inline {
@@ -102,6 +106,8 @@
   --color-accent-bright: var(--accent-bright);
   --color-accent-dim: var(--accent-dim);
   --color-accent-muted: var(--accent-muted);
+  --color-data-blue: var(--data-blue);
+  --color-data-blue-bright: var(--data-blue-bright);
   --color-positive: var(--positive);
   --color-positive-dim: var(--positive-dim);
   --color-warning: var(--warning);
@@ -120,8 +126,8 @@
   --color-border-1: var(--border-1);
   --color-border-2: var(--border-2);
   --color-border-3: var(--border-3);
-  --font-display: var(--font-display);
-  --font-data: var(--font-data);
+  --font-display: var(--font-sans);
+  --font-data: var(--font-mono);
 }
 
 * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -129,7 +135,7 @@
 body {
   background: var(--surface-0);
   color: var(--text-1);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
 }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -138,7 +144,7 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: var(--border-3); }
 
 .font-data {
-  font-family: var(--font-data);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -150,18 +156,29 @@ body {
   inset: 0;
   z-index: 9999;
   pointer-events: none;
-  opacity: 0.018;
+  opacity: 0.015;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 256px 256px;
 }
 
 .leaflet-container { background: var(--surface-0) !important; }
-.leaflet-tile-pane { filter: none; }
-.dark .leaflet-tile-pane { filter: brightness(0.6) contrast(1.1) saturate(0.3) hue-rotate(190deg); }
+.leaflet-tile-pane { filter: brightness(0.55) contrast(1.15) saturate(0.25) hue-rotate(200deg); }
+.light .leaflet-tile-pane { filter: brightness(0.95) saturate(0.85); }
 
 ::selection { background: var(--accent-dim); color: var(--accent-bright); }
-:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; }
+
+/* Visible focus rings — 2-4px for keyboard navigation */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }
@@ -172,6 +189,9 @@ body {
   to { opacity: 1; }
 }
 
-/* Recharts overrides for our theme */
+/* Recharts overrides */
 .recharts-cartesian-grid line { stroke: var(--border-1) !important; }
-.recharts-text { fill: var(--text-3) !important; font-family: var(--font-data) !important; font-size: 10px !important; }
+.recharts-text { fill: var(--text-3) !important; font-family: var(--font-mono) !important; font-size: 10px !important; }
+
+/* Content-visibility for below-fold chart sections */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 300px; }

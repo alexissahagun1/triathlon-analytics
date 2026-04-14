@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import MetricCard from '@/components/shared/MetricCard';
+import { fmtDuration } from '@/lib/utils';
 
 interface SummaryCardsProps {
   metrics: {
@@ -21,12 +22,6 @@ interface SummaryCardsProps {
   };
 }
 
-function fmt(secs: number): string {
-  const h = Math.floor(secs / 3600);
-  const m = Math.floor((secs % 3600) / 60);
-  return h > 0 ? `${h}h${m.toString().padStart(2, '0')}` : `${m}m`;
-}
-
 export default function SummaryCards({ metrics }: SummaryCardsProps) {
   const m = metrics;
 
@@ -37,7 +32,7 @@ export default function SummaryCards({ metrics }: SummaryCardsProps) {
       layer3: `${m.distanceKm.toFixed(2)} km | ${(m.distanceKm * 0.621371).toFixed(1)} mi`,
     },
     {
-      label: 'Tiempo', value: fmt(m.durationSecs),
+      label: 'Tiempo', value: fmtDuration(m.durationSecs),
       layer2: 'Tiempo total en movimiento.',
       layer3: `${m.durationSecs}s`,
     },
@@ -73,7 +68,7 @@ export default function SummaryCards({ metrics }: SummaryCardsProps) {
       >
         <span className="text-text-1 font-semibold">{m.distanceKm.toFixed(0)}km</span>
         <span className="text-text-4">/</span>
-        <span>{fmt(m.durationSecs)}</span>
+        <span>{fmtDuration(m.durationSecs)}</span>
         <span className="text-text-4">/</span>
         <span className="text-accent font-semibold">{m.normalizedPower}W</span>
         <span className="text-text-4">/</span>

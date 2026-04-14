@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { fmtZoneTime } from '@/lib/utils';
 
 interface Zone {
   zone: number;
@@ -14,13 +15,8 @@ interface ZoneDistributionProps {
   hrZones: Zone[];
 }
 
-const pColors = ['#6B6865', '#5B8CC7', '#5CB585', '#D4A853', '#C7855B', '#C75B5B', '#8B3A3A'];
-const hColors = ['#6B6865', '#5B8CC7', '#5CB585', '#D4A853', '#C75B5B'];
-
-function fmtTime(secs: number): string {
-  const m = Math.floor(secs / 60);
-  return m >= 60 ? `${Math.floor(m / 60)}h${m % 60}m` : `${m}m`;
-}
+const pColors = ['#5A7194', '#3B82F6', '#22C55E', '#F59E0B', '#F97316', '#F43F5E', '#DC2626'];
+const hColors = ['#5A7194', '#3B82F6', '#22C55E', '#F59E0B', '#F43F5E'];
 
 function ZoneBars({ zones, colors, title }: { zones: Zone[]; colors: string[]; title: string }) {
   const max = Math.max(...zones.map(z => z.percent));
@@ -42,7 +38,7 @@ function ZoneBars({ zones, colors, title }: { zones: Zone[]; colors: string[]; t
               />
             </div>
             <span className="w-10 text-[9px] font-data text-text-3 text-right">{z.percent.toFixed(1)}%</span>
-            <span className="w-10 text-[9px] font-data text-text-4 text-right">{fmtTime(z.seconds)}</span>
+            <span className="w-10 text-[9px] font-data text-text-4 text-right">{fmtZoneTime(z.seconds)}</span>
           </div>
         ))}
       </div>

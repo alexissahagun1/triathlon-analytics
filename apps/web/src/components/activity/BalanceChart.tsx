@@ -1,16 +1,11 @@
 'use client';
 
 import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts';
+import { fmtTime } from '@/lib/utils';
 
 interface LRBalanceDynamic {
   timeSeries: Array<{ secs: number; leftPercent: number; rightPercent: number }>;
   byIntensity: Array<{ zone: string; leftPercent: number; rightPercent: number; sampleCount: number }>;
-}
-
-function fmtTime(secs: number): string {
-  const h = Math.floor(secs / 3600);
-  const m = Math.floor((secs % 3600) / 60);
-  return h > 0 ? `${h}:${m.toString().padStart(2, '0')}` : `${m}m`;
 }
 
 export default function BalanceChart({ balance }: { balance: LRBalanceDynamic }) {
@@ -27,13 +22,13 @@ export default function BalanceChart({ balance }: { balance: LRBalanceDynamic })
               <XAxis
                 dataKey="secs"
                 tickFormatter={fmtTime}
-                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-mono)', fill: 'var(--text-4)' }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
                 domain={[45, 55]}
-                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-mono)', fill: 'var(--text-4)' }}
                 axisLine={false}
                 tickLine={false}
                 width={28}
@@ -44,7 +39,7 @@ export default function BalanceChart({ balance }: { balance: LRBalanceDynamic })
                   border: '1px solid var(--border-2)',
                   borderRadius: '4px',
                   fontSize: '10px',
-                  fontFamily: 'var(--font-data)',
+                  fontFamily: 'var(--font-mono)',
                 }}
                 labelFormatter={(v: any) => fmtTime(v as number)}
                 formatter={(value, name) => [
@@ -71,14 +66,14 @@ export default function BalanceChart({ balance }: { balance: LRBalanceDynamic })
               <XAxis
                 type="number"
                 domain={[44, 56]}
-                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-mono)', fill: 'var(--text-4)' }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
                 type="category"
                 dataKey="zone"
-                tick={{ fontSize: 9, fontFamily: 'var(--font-data)', fill: 'var(--text-4)' }}
+                tick={{ fontSize: 9, fontFamily: 'var(--font-mono)', fill: 'var(--text-4)' }}
                 axisLine={false}
                 tickLine={false}
                 width={36}
@@ -89,7 +84,7 @@ export default function BalanceChart({ balance }: { balance: LRBalanceDynamic })
                   border: '1px solid var(--border-2)',
                   borderRadius: '4px',
                   fontSize: '10px',
-                  fontFamily: 'var(--font-data)',
+                  fontFamily: 'var(--font-mono)',
                 }}
                 formatter={(value, name) => [
                   `${Number(value).toFixed(1)}%`,
