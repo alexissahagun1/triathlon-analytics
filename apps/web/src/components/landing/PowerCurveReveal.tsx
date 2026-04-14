@@ -129,26 +129,9 @@ export default function PowerCurveReveal() {
         0.8
       );
 
-      // Animated dots that travel along the path
+      // Animated dots that travel along the path using getPointAtLength
       if (dotsRef.current) {
         const dots = dotsRef.current.querySelectorAll('circle');
-        dots.forEach((dot, i) => {
-          gsap.to(dot, {
-            motionPath: {
-              path: path,
-              align: path,
-              alignOrigin: [0.5, 0.5],
-            },
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 80%',
-              end: 'top 20%',
-              scrub: 0.5,
-            },
-            delay: i * 0.15,
-          });
-        });
-        // Fallback: animate dots along with scrub using offset on path
         dots.forEach((dot, i) => {
           const startOffset = i * 0.12;
           gsap.fromTo(
