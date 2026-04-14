@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { z } from 'zod';
+import { checkoutSchema, safeError } from '@/lib/validation';
 
-const checkoutSchema = z.object({
-  planId: z.enum(['athlete', 'elite']),
-});
+function getBaseUrl(request: Request): string {
+  return request.headers.get('origin') ?? process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+}
 
 export async function POST(request: Request) {
   const csrf = checkCsrf(request);
@@ -21,7 +21,6 @@ export async function POST(request: Request) {
 
     const admin = createAdminClient();
 
-    // Get athlete's team
     const { data: athlete } = await admin
       .from('athletes')
       .select('team_id')
@@ -32,7 +31,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'No team found' }, { status: 400 });
     }
 
-    // Get plan's Stripe price
     const { data: plan } = await admin
       .from('plans')
       .select('stripe_price_id')
@@ -43,7 +41,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Plan not configured for billing' }, { status: 400 });
     }
 
-    // Get or create Stripe customer
     const { data: team } = await admin
       .from('teams')
       .select('id, name, stripe_customer_id')
@@ -66,13 +63,15 @@ export async function POST(request: Request) {
         .eq('id', athlete.team_id);
     }
 
+    const baseUrl = getBaseUrl(request);
+
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: 'subscription',
       currency: 'mxn',
       line_items: [{ price: plan.stripe_price_id, quantity: 1 }],
-      success_url: `${request.headers.get('origin')}/settings?checkout=success`,
-      cancel_url: `${request.headers.get('origin')}/settings?checkout=cancel`,
+      success_url: `${baseUrl}/settings?checkout=success`,
+      cancel_url: `${baseUrl}/settings?checkout=cancel`,
       metadata: {
         team_id: athlete.team_id,
         plan_id: planId,
@@ -82,9 +81,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ url: session.url });
   } catch (err) {
     console.error('Checkout error:', err);
-    const message = err instanceof z.ZodError
-      ? err.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
-      : 'Failed to create checkout session';
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: safeError(err) }, { status: 400 });
   }
 }

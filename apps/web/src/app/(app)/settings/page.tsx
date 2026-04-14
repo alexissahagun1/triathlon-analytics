@@ -87,7 +87,7 @@ export default function SettingsPage() {
       const { url } = await createCheckoutSession(planId);
       if (url) window.location.href = url;
     } catch {
-      // silent
+      setSaveResult('Error al iniciar el pago');
     }
   };
 
@@ -96,7 +96,7 @@ export default function SettingsPage() {
       const { url } = await createPortalSession();
       if (url) window.location.href = url;
     } catch {
-      // silent
+      setSaveResult('Error al abrir el portal');
     }
   };
 
