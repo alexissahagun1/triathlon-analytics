@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma.js';
 import { parseGCJson, parseFitFile, analyzeActivity } from '@triathlon/engine';
 import type { AthleteConfig } from '@triathlon/engine';
+import { refreshAthleteSummary } from '../../../../lib/athlete-summary.js';
 
 export async function POST(request: Request) {
   try {
@@ -71,6 +72,9 @@ export async function POST(request: Request) {
         samples: JSON.stringify(activity.samples),
       },
     });
+
+    // Refresh denormalized summary (CTL/ATL/TSB, red flags, etc.)
+    await refreshAthleteSummary(athleteId);
 
     return NextResponse.json({
       id: stored.id,

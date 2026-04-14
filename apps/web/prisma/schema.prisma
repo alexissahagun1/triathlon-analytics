@@ -30,6 +30,7 @@ model Athlete {
   team            Team       @relation(fields: [teamId], references: [id])
   garminConnected Boolean    @default(false)
   garminTokens    String?
+  latestMetrics   String?
   activities      Activity[]
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
