@@ -205,7 +205,7 @@ export default function LandingPage() {
                   alt=""
                   aria-hidden="true"
                   className="w-full h-full object-cover"
-                  style={{ filter: 'blur(8px) saturate(0.15) brightness(0.7)', transform: 'scale(1.1)' }}
+                  style={{ filter: 'blur(2px) saturate(0.4) brightness(0.85)', transform: 'scale(1.05)' }}
                   loading="eager"
                 />
               </div>
@@ -219,15 +219,15 @@ export default function LandingPage() {
                 linear-gradient(to bottom, var(--landing-bg) 0%, transparent 20%, transparent 70%, var(--landing-bg) 100%),
                 linear-gradient(to right, var(--landing-bg) 0%, transparent 15%, transparent 85%, var(--landing-bg) 100%)
               `,
-              opacity: 0.85,
+              opacity: 0.6,
             }}
           />
           {/* Center vignette for text area */}
           <div
             className="absolute inset-0"
             style={{
-              background: `radial-gradient(ellipse at 50% 45%, var(--landing-bg) 20%, transparent 70%)`,
-              opacity: 0.7,
+              background: `radial-gradient(ellipse at 50% 45%, var(--landing-bg) 10%, transparent 60%)`,
+              opacity: 0.5,
             }}
           />
         </div>
