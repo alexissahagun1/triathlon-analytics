@@ -34,7 +34,7 @@ export default function LandingPage() {
   return (
     <>
       {/* Section 1: Hero */}
-      <section className="relative min-h-screen flex flex-col">
+      <section className="relative min-h-[85vh] flex flex-col">
         {/* Nav */}
         <nav className="relative z-10 flex items-center justify-between px-6 md:px-10 py-6">
           <p className="font-heading text-xl tracking-wider">

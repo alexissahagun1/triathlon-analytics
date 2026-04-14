@@ -109,7 +109,7 @@ export default function PowerCurveReveal() {
     <section ref={sectionRef} className="landing-section">
       <div className="max-w-6xl mx-auto">
         <h2
-          className="font-heading text-3xl md:text-5xl mb-16"
+          className="font-heading text-3xl md:text-5xl mb-8"
           style={{ color: 'var(--landing-text)' }}
         >
           LOS DATOS NO MIENTEN
