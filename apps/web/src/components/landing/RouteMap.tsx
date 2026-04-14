@@ -4,56 +4,48 @@ import { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// Circuito JVC — Estadio Akron, Zapopan, Guadalajara
-// Real GPS coordinates from OpenStreetMap
-const JVC_LOOP: [number, number][] = [
-  // Start — southeast corner
-  [-103.4613, 20.6796],
-  [-103.4627, 20.6797],
-  [-103.4640, 20.6800],
-  [-103.4648, 20.6804],
-  [-103.4666, 20.6805],
-  [-103.4679, 20.6805],
-  [-103.4682, 20.6806],
-  [-103.4683, 20.6815],
-  // West side — going north
-  [-103.4684, 20.6810],
-  [-103.4695, 20.6818],
-  [-103.4700, 20.6825],
-  [-103.4704, 20.6838],
-  [-103.4704, 20.6853],
-  [-103.4703, 20.6868],
-  [-103.4704, 20.6879],
-  [-103.4707, 20.6881],
-  // North diagonal — going northeast
-  [-103.4703, 20.6886],
-  [-103.4692, 20.6894],
-  [-103.4675, 20.6906],
-  [-103.4667, 20.6912],
-  [-103.4628, 20.6941],
-  [-103.4619, 20.6945],
-  // Return south — northeast to east
-  [-103.4620, 20.6948],
-  [-103.4634, 20.6938],
-  [-103.4648, 20.6928],
-  [-103.4668, 20.6913],
-  [-103.4679, 20.6905],
-  [-103.4704, 20.6887],
-  [-103.4709, 20.6884],
-  // East side — back south to start
-  [-103.4601, 20.6848],
-  [-103.4641, 20.6849],
-  [-103.4649, 20.6853],
-  [-103.4660, 20.6853],
-  [-103.4670, 20.6851],
-  [-103.4678, 20.6846],
-  [-103.4683, 20.6836],
-  [-103.4683, 20.6815],
-  // Close the loop
-  [-103.4613, 20.6796],
+// Ruta Boreal — Circuito JVC, Estadio Akron, Zapopan, Guadalajara
+// 10km loop around Estadio Akron + Villa Panamericana
+const RUTA_BOREAL: [number, number][] = [
+  // Start — north of stadium, Av. del Bajio
+  [-103.4680, 20.6850],
+  [-103.4670, 20.6855],
+  [-103.4655, 20.6858],
+  [-103.4640, 20.6855],
+  // East — heading south past stadium
+  [-103.4620, 20.6845],
+  [-103.4605, 20.6835],
+  [-103.4590, 20.6820],
+  [-103.4580, 20.6810],
+  // Southeast — Villa Panamericana area
+  [-103.4575, 20.6795],
+  [-103.4570, 20.6780],
+  [-103.4565, 20.6770],
+  [-103.4555, 20.6755],
+  // South — toward Av. Tepeyac
+  [-103.4550, 20.6745],
+  [-103.4555, 20.6735],
+  [-103.4565, 20.6728],
+  // Southwest — turning west
+  [-103.4580, 20.6725],
+  [-103.4600, 20.6728],
+  [-103.4620, 20.6732],
+  [-103.4640, 20.6738],
+  // West side — heading north
+  [-103.4660, 20.6745],
+  [-103.4675, 20.6755],
+  [-103.4690, 20.6770],
+  [-103.4700, 20.6785],
+  [-103.4705, 20.6800],
+  [-103.4708, 20.6815],
+  // Northwest — back to start
+  [-103.4705, 20.6830],
+  [-103.4698, 20.6840],
+  [-103.4690, 20.6847],
+  [-103.4680, 20.6850],
 ];
 
-const CENTER: [number, number] = [-103.4660, 20.6870];
+const CENTER: [number, number] = [-103.4630, 20.6790];
 
 export default function RouteMap() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -95,7 +87,7 @@ export default function RouteMap() {
           properties: {},
           geometry: {
             type: 'LineString',
-            coordinates: JVC_LOOP,
+            coordinates: RUTA_BOREAL,
           },
         },
       });
@@ -135,7 +127,7 @@ export default function RouteMap() {
 
       // Start/finish marker
       new maplibregl.Marker({ color: '#D45B45', scale: 0.5 })
-        .setLngLat(JVC_LOOP[0])
+        .setLngLat(RUTA_BOREAL[0])
         .addTo(map);
 
       // Slow auto-rotate for immersive feel

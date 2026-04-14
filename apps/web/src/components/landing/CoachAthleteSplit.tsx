@@ -19,6 +19,8 @@ const RouteMap = dynamic(() => import('@/components/landing/RouteMap'), {
 
 export default function CoachAthleteSplit() {
   const [view, setView] = useState<'athlete' | 'coach'>('athlete');
+  const [expandedInsight, setExpandedInsight] = useState<number | null>(null);
+  const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const exploreRef = useRef<HTMLDivElement>(null);
@@ -280,98 +282,96 @@ export default function CoachAthleteSplit() {
               </svg>
             </div>
 
-            {/* Insights with data + explanation */}
-            <div className="space-y-4 mb-5">
-              <div className="flex gap-3">
-                <span
-                  className="font-data text-xs mt-0.5"
-                  style={{ color: 'var(--landing-bike)' }}
-                >
-                  ▲
-                </span>
-                <p
-                  className="font-body text-sm leading-relaxed"
-                  style={{ color: 'var(--landing-text)', fontWeight: 300 }}
-                >
-                  <strong style={{ fontWeight: 500 }}>
-                    Pacing casi perfecto
-                  </strong>{' '}
-                  — solo 3% de variación en la subida.
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <span
-                  className="font-data text-xs mt-0.5"
-                  style={{ color: 'var(--landing-accent)' }}
-                >
-                  ◆
-                </span>
-                <p
-                  className="font-body text-sm leading-relaxed"
-                  style={{ color: 'var(--landing-text)', fontWeight: 300 }}
-                >
-                  <strong style={{ fontWeight: 500 }}>
-                    Eficiencia bajó 9.4%
-                  </strong>{' '}
-                  en la segunda mitad.{' '}
-                  <span className="link-dashed" style={{ color: 'var(--landing-accent)', cursor: 'pointer' }}>
-                    ¿Por qué?
-                  </span>
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <span
-                  className="font-data text-xs mt-0.5"
-                  style={{ color: '#DC2626' }}
-                >
-                  ▼
-                </span>
-                <p
-                  className="font-body text-sm leading-relaxed"
-                  style={{ color: 'var(--landing-text)', fontWeight: 300 }}
-                >
-                  <strong style={{ fontWeight: 500 }}>
-                    28 min detenido en km 72
-                  </strong>{' '}
-                  — no recuperaste el ritmo.
-                </p>
-              </div>
+            {/* Insights — clickable to expand */}
+            <div className="space-y-3 mb-5">
+              {[
+                {
+                  icon: '▲', color: 'var(--landing-bike)',
+                  title: 'Pacing casi perfecto',
+                  summary: '— solo 3% de variación en la subida.',
+                  detail: 'Tu Variability Index fue 1.03 — casi perfecto. Significa que mantuviste potencia constante sin picos ni bajones. Los pros tienen VI de 1.02-1.05 en subidas.',
+                },
+                {
+                  icon: '◆', color: 'var(--landing-accent)',
+                  title: 'Eficiencia bajó 9.4%',
+                  summary: 'en la segunda mitad.',
+                  detail: 'Tu corazón tuvo que bombear más para mantener la misma potencia. En la primera mitad producías 1.65 watts por latido, en la segunda solo 1.49. Esto se llama desacoplamiento cardíaco y significa que tu resistencia aeróbica tiene margen de mejora.',
+                },
+                {
+                  icon: '▼', color: '#DC2626',
+                  title: '28 min detenido en km 72',
+                  summary: '— no recuperaste el ritmo.',
+                  detail: 'Después de la parada, tu potencia promedio cayó de 259W a 159W (-39%). Las paradas largas en altitud enfrían la musculatura y rompen el estado de esfuerzo sostenido. Intenta paradas de máximo 5 minutos.',
+                },
+              ].map((insight, i) => (
+                <div key={i}>
+                  <div
+                    className="flex gap-3 cursor-pointer"
+                    onClick={() => setExpandedInsight(expandedInsight === i ? null : i)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === 'Enter' && setExpandedInsight(expandedInsight === i ? null : i)}
+                  >
+                    <span className="font-data text-xs mt-0.5" style={{ color: insight.color }}>{insight.icon}</span>
+                    <p className="font-body text-sm leading-relaxed" style={{ color: 'var(--landing-text)', fontWeight: 300 }}>
+                      <strong style={{ fontWeight: 500 }}>{insight.title}</strong>{' '}
+                      {insight.summary}{' '}
+                      <span className="link-dashed" style={{ color: 'var(--landing-accent)', fontSize: '11px' }}>
+                        {expandedInsight === i ? '▾' : '▸'}
+                      </span>
+                    </p>
+                  </div>
+                  {expandedInsight === i && (
+                    <div
+                      className="ml-6 mt-2 pl-3 font-body text-xs leading-relaxed"
+                      style={{
+                        color: 'var(--landing-text-secondary)',
+                        fontWeight: 300,
+                        borderLeft: `2px solid ${insight.color}`,
+                        animation: 'fadeUp 0.3s ease-out',
+                      }}
+                    >
+                      {insight.detail}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
 
-            {/* Toggle to go deeper — shows Explore can access Pro data too */}
-            <div
-              className="pt-4"
-              style={{ borderTop: '1px solid var(--landing-border)' }}
-            >
-              <p
-                className="font-data text-xs mb-2"
-                style={{ color: 'var(--landing-text-secondary)' }}
-              >
-                ¿Quieres más detalle? Toca cualquier métrica.
+            {/* Metrics row — clickable to expand detail */}
+            <div className="pt-4" style={{ borderTop: '1px solid var(--landing-border)' }}>
+              <p className="font-data text-xs mb-3" style={{ color: 'var(--landing-text-secondary)' }}>
+                Toca una métrica para ver más:
               </p>
-              <div
-                ref={metricsRowRef}
-                className="flex gap-4 font-data text-xs"
-                style={{ color: 'var(--landing-text-secondary)' }}
-              >
-                <span>
-                  NP{' '}
-                  <strong style={{ color: 'var(--landing-text)' }}>237W</strong>
-                </span>
-                <span>
-                  IF{' '}
-                  <strong style={{ color: 'var(--landing-text)' }}>0.85</strong>
-                </span>
-                <span>
-                  VI{' '}
-                  <strong style={{ color: 'var(--landing-accent)' }}>
-                    1.27
-                  </strong>
-                </span>
-                <span>
-                  TSS{' '}
-                  <strong style={{ color: 'var(--landing-text)' }}>312</strong>
-                </span>
+              <div ref={metricsRowRef} className="flex flex-wrap gap-3 font-data text-xs">
+                {[
+                  { key: 'NP', value: '237W', detail: 'Potencia Normalizada — la potencia que hubieras mantenido pedaleando perfectamente constante.' },
+                  { key: 'IF', value: '0.85', detail: 'Intensity Factor — qué tan duro fue relativo a tu umbral. 0.85 = esfuerzo sostenido alto.' },
+                  { key: 'VI', value: '1.27', detail: 'Variability Index — qué tan constante fue tu esfuerzo. Más cerca de 1.0 = más parejo.', accent: true },
+                  { key: 'TSS', value: '312', detail: 'Training Stress Score — carga total de la sesión. 312 = rodada muy exigente.' },
+                ].map((m) => (
+                  <div key={m.key}>
+                    <button
+                      className="px-2.5 py-1.5 rounded cursor-pointer transition-all hover:scale-105"
+                      style={{
+                        background: expandedMetric === m.key ? 'var(--landing-accent)' : 'var(--landing-surface)',
+                        color: expandedMetric === m.key ? '#FFFFFF' : m.accent ? 'var(--landing-accent)' : 'var(--landing-text)',
+                        border: `1px solid ${expandedMetric === m.key ? 'var(--landing-accent)' : 'var(--landing-border)'}`,
+                      }}
+                      onClick={() => setExpandedMetric(expandedMetric === m.key ? null : m.key)}
+                    >
+                      {m.key} <strong>{m.value}</strong>
+                    </button>
+                    {expandedMetric === m.key && (
+                      <p
+                        className="font-body text-xs mt-2 leading-relaxed"
+                        style={{ color: 'var(--landing-text-secondary)', fontWeight: 300, animation: 'fadeUp 0.3s ease-out' }}
+                      >
+                        {m.detail}
+                      </p>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
