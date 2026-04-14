@@ -22,7 +22,7 @@ export default function OAuthButton() {
     <button
       onClick={handleGoogleLogin}
       disabled={loading}
-      className="w-full h-11 flex items-center justify-center gap-3 rounded-lg border border-border-1 bg-surface-1 text-text-1 text-sm font-medium hover:bg-surface-1/80 transition-colors duration-200 disabled:opacity-50 cursor-pointer"
+      className="w-full h-11 flex items-center justify-center gap-3 rounded-full border border-border-1 bg-surface-1 text-text-1 text-sm font-medium hover:border-text-3 hover:shadow-[0_4px_24px_rgba(0,0,0,0.06)] active:scale-[0.98] transition-all duration-200 disabled:opacity-50 cursor-pointer"
     >
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
         <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>

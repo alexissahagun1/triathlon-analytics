@@ -2,94 +2,102 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  /* Foundation — OLED dark default */
-  --surface-0: #050A12;
-  --surface-1: #0A1220;
-  --surface-2: #101A2E;
-  --surface-3: #18243A;
-  --surface-4: #1F2E48;
+  /* Foundation — Light mode default (DESIGN.md) */
+  --surface-0: #FAFAF9;
+  --surface-1: #FFFFFF;
+  --surface-2: #F5F5F4;
+  --surface-3: #E7E5E4;
+  --surface-4: #D6D3D1;
 
-  /* Text hierarchy */
-  --text-1: #E8EDF5;
-  --text-2: #8FA3BF;
-  --text-3: #5A7194;
-  --text-4: #344863;
+  /* Text hierarchy — warm neutrals */
+  --text-1: #1C1917;
+  --text-2: #78716C;
+  --text-3: #A8A29E;
+  --text-4: #D6D3D1;
 
-  /* Accent — amber-orange CTA (WCAG 3:1 on dark) */
-  --accent: #F97316;
-  --accent-bright: #FB923C;
-  --accent-dim: rgba(249, 115, 22, 0.12);
-  --accent-muted: rgba(249, 115, 22, 0.06);
+  /* Accent — Coral per DESIGN.md */
+  --accent: #D45B45;
+  --accent-bright: #C04A36;
+  --accent-dim: rgba(212, 91, 69, 0.10);
+  --accent-muted: rgba(212, 91, 69, 0.05);
 
   /* Data blue */
-  --data-blue: #2563EB;
-  --data-blue-bright: #3B82F6;
-
-  /* Semantic */
-  --positive: #10B981;
-  --positive-dim: rgba(16, 185, 129, 0.12);
-  --warning: #F59E0B;
-  --warning-dim: rgba(245, 158, 11, 0.12);
-  --danger: #F43F5E;
-  --danger-dim: rgba(244, 63, 94, 0.12);
-
-  /* Sport channels */
-  --ch-swim: #3B82F6;
-  --ch-bike: #22C55E;
-  --ch-run: #EF4444;
-
-  /* Data channels */
-  --ch-power: #F97316;
-  --ch-hr: #F43F5E;
-  --ch-cadence: #A78BFA;
-  --ch-elevation: #22C55E;
-  --ch-temp: #F59E0B;
-  --ch-speed: #3B82F6;
-
-  /* Borders */
-  --border-1: rgba(136, 180, 230, 0.06);
-  --border-2: rgba(136, 180, 230, 0.10);
-  --border-3: rgba(136, 180, 230, 0.18);
-
-  /* Type — next/font injects these CSS variables */
-  --font-sans: var(--font-display, 'Fira Sans', sans-serif);
-  --font-mono: var(--font-data, 'Fira Code', monospace);
-}
-
-.light {
-  --surface-0: #F0F4F8;
-  --surface-1: #E2E8F0;
-  --surface-2: #D5DDE8;
-  --surface-3: #C7D1DE;
-  --surface-4: #B8C4D4;
-  --text-1: #0F172A;
-  --text-2: #475569;
-  --text-3: #94A3B8;
-  --text-4: #CBD5E1;
-  --border-1: rgba(15, 23, 42, 0.06);
-  --border-2: rgba(15, 23, 42, 0.10);
-  --border-3: rgba(15, 23, 42, 0.18);
-  --accent: #C2410C;
-  --accent-bright: #EA580C;
-  --accent-dim: rgba(194, 65, 12, 0.10);
-  --accent-muted: rgba(194, 65, 12, 0.05);
   --data-blue: #1D4ED8;
   --data-blue-bright: #2563EB;
+
+  /* Semantic */
   --positive: #059669;
   --positive-dim: rgba(5, 150, 105, 0.10);
   --warning: #D97706;
   --warning-dim: rgba(217, 119, 6, 0.10);
   --danger: #DC2626;
   --danger-dim: rgba(220, 38, 38, 0.10);
+
+  /* Sport channels (data viz only) */
   --ch-swim: #0284C7;
-  --ch-bike: #059669;
-  --ch-run: #DC2626;
-  --ch-power: #C2410C;
+  --ch-bike: #16A34A;
+  --ch-run: #EA580C;
+
+  /* Data channels */
+  --ch-power: #D45B45;
   --ch-hr: #DC2626;
   --ch-cadence: #7C3AED;
-  --ch-elevation: #059669;
+  --ch-elevation: #16A34A;
   --ch-temp: #EA580C;
   --ch-speed: #D97706;
+
+  /* Borders — warm */
+  --border-1: #E7E5E4;
+  --border-2: #D6D3D1;
+  --border-3: #A8A29E;
+
+  /* Type — next/font injects these CSS variables */
+  --font-sans: var(--font-display, 'Fira Sans', sans-serif);
+  --font-mono: var(--font-data, 'JetBrains Mono', monospace);
+}
+
+.dark {
+  /* Dark mode — DESIGN.md */
+  --surface-0: #0C0E14;
+  --surface-1: #161820;
+  --surface-2: #1E2028;
+  --surface-3: #2A2D35;
+  --surface-4: #363940;
+
+  --text-1: #E8E5E0;
+  --text-2: #8B8580;
+  --text-3: #5A5550;
+  --text-4: #3A3530;
+
+  --accent: #D45B45;
+  --accent-bright: #E07055;
+  --accent-dim: rgba(212, 91, 69, 0.12);
+  --accent-muted: rgba(212, 91, 69, 0.06);
+
+  --data-blue: #2563EB;
+  --data-blue-bright: #3B82F6;
+
+  --positive: #34D399;
+  --positive-dim: rgba(52, 211, 153, 0.12);
+  --warning: #FBBF24;
+  --warning-dim: rgba(251, 191, 36, 0.12);
+  --danger: #F87171;
+  --danger-dim: rgba(248, 113, 113, 0.12);
+
+  --ch-swim: #38BDF8;
+  --ch-bike: #4ADE80;
+  --ch-run: #FB923C;
+
+  --ch-power: #E07055;
+  --ch-hr: #F87171;
+  --ch-cadence: #A78BFA;
+  --ch-elevation: #4ADE80;
+  --ch-temp: #FB923C;
+  --ch-speed: #FBBF24;
+
+  --border-1: #2A2D35;
+  --border-2: #363940;
+  --border-3: #4A4D55;
 }
 
 @theme inline {
@@ -163,12 +171,12 @@ body {
 }
 
 .leaflet-container { background: var(--surface-0) !important; }
-.leaflet-tile-pane { filter: brightness(0.55) contrast(1.15) saturate(0.25) hue-rotate(200deg); }
-.light .leaflet-tile-pane { filter: brightness(0.95) saturate(0.85); }
+.leaflet-tile-pane { filter: brightness(0.95) saturate(0.85); }
+.dark .leaflet-tile-pane { filter: brightness(0.55) contrast(1.15) saturate(0.25) hue-rotate(200deg); }
 
 ::selection { background: var(--accent-dim); color: var(--accent-bright); }
 
-/* Visible focus rings — 2-4px for keyboard navigation */
+/* Visible focus rings */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Respect reduced motion preference */

@@ -129,7 +129,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full h-11 rounded-lg bg-accent text-surface-0 text-sm font-semibold hover:bg-accent/90 transition-colors duration-200 disabled:opacity-50 cursor-pointer"
+          className="w-full h-11 rounded-full bg-accent text-white text-sm font-medium hover:scale-105 hover:shadow-[0_0_16px_rgba(212,91,69,0.15)] active:scale-[0.98] transition-all duration-200 disabled:opacity-50 cursor-pointer"
         >
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
