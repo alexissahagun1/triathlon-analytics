@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 const stats = [
   { value: 16, prefix: '', suffix: '', label: 'modelos de análisis', decimals: 0 },
   { value: 3, prefix: '', suffix: '', label: 'deportes integrados', decimals: 0 },
-  { value: 99, prefix: '$', suffix: '', label: 'MXN al mes. sin contratos.', decimals: 0 },
+  { value: 0, prefix: '', suffix: '', label: 'TESTS DE LABORATORIO NECESARIOS', decimals: 0 },
 ];
 
 export default function StatsCounter() {
