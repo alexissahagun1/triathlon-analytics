@@ -4,69 +4,83 @@ import { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// Use OpenRouteService or a real GPX trace for road-snapped routes.
-// For the landing page demo, we use a pre-traced route that follows
-// the actual D211 road up Alpe d'Huez — the 21 hairpins.
-// These coordinates are traced from the actual road geometry.
-const ALPE_DHUEZ_ROAD: [number, number][] = [
-  // Le Bourg-d'Oisans — start at the roundabout
-  [6.0300, 45.0530],
-  [6.0320, 45.0545],
-  [6.0355, 45.0560],
-  // D211 begins climbing — first straight
-  [6.0390, 45.0573],
-  [6.0410, 45.0585],
-  // Hairpin 21 — La Garde en Oisans
-  [6.0425, 45.0598],
-  [6.0405, 45.0612],
-  [6.0420, 45.0625],
-  // Hairpins 20-19
-  [6.0445, 45.0635],
-  [6.0425, 45.0650],
-  [6.0448, 45.0662],
-  // Hairpins 18-17
-  [6.0430, 45.0678],
-  [6.0455, 45.0690],
-  [6.0435, 45.0705],
-  // Hairpins 16-15
-  [6.0460, 45.0718],
-  [6.0440, 45.0733],
-  [6.0465, 45.0745],
-  // Hairpins 14-13
-  [6.0445, 45.0760],
-  [6.0470, 45.0772],
-  [6.0450, 45.0788],
-  // Hairpins 12-11 — Ribot section
-  [6.0475, 45.0800],
-  [6.0455, 45.0815],
-  [6.0480, 45.0828],
-  // Hairpins 10-9
-  [6.0460, 45.0842],
-  [6.0485, 45.0855],
-  [6.0465, 45.0870],
-  // Hairpins 8-7 — steepest section
-  [6.0490, 45.0882],
-  [6.0470, 45.0898],
-  [6.0495, 45.0910],
-  // Hairpins 6-5
-  [6.0475, 45.0925],
-  [6.0500, 45.0938],
-  [6.0480, 45.0952],
-  // Hairpins 4-3
-  [6.0505, 45.0965],
-  [6.0485, 45.0980],
-  [6.0510, 45.0992],
-  // Hairpins 2-1 — approaching village
-  [6.0490, 45.1005],
-  [6.0515, 45.1018],
-  [6.0500, 45.1030],
-  // Alpe d'Huez village — finish
-  [6.0520, 45.1042],
-  [6.0535, 45.1055],
-  [6.0545, 45.1065],
+// Alpe d'Huez (D211) — real GPS coordinates from OSRM routing API
+// Le Bourg-d'Oisans → Alpe d'Huez village, 13.7km, 21 hairpins
+// 69 points, Douglas-Peucker simplified from 1090 raw road-snapped points
+const ALPE_DHUEZ: [number, number][] = [
+  [6.032068, 45.054003],
+  [6.032478, 45.053055],
+  [6.034995, 45.053083],
+  [6.035373, 45.054733],
+  [6.033684, 45.055901],
+  [6.036071, 45.05803],
+  [6.03805, 45.059184],
+  [6.037023, 45.062722],
+  [6.040115, 45.065172],
+  [6.038697, 45.070248],
+  [6.039019, 45.07182],
+  [6.039294, 45.071786],
+  [6.039343, 45.070474],
+  [6.040836, 45.069225],
+  [6.042055, 45.06644],
+  [6.041743, 45.067613],
+  [6.04198, 45.068016],
+  [6.041986, 45.06741],
+  [6.043278, 45.065956],
+  [6.042676, 45.068866],
+  [6.042906, 45.068146],
+  [6.043982, 45.06722],
+  [6.045871, 45.070012],
+  [6.048165, 45.071903],
+  [6.046668, 45.071073],
+  [6.044266, 45.071027],
+  [6.04653, 45.071702],
+  [6.047796, 45.073459],
+  [6.048507, 45.073677],
+  [6.051268, 45.072508],
+  [6.049688, 45.073961],
+  [6.049369, 45.074763],
+  [6.047628, 45.074904],
+  [6.049824, 45.075173],
+  [6.050291, 45.074458],
+  [6.052177, 45.073255],
+  [6.050199, 45.075891],
+  [6.047279, 45.076574],
+  [6.050813, 45.076438],
+  [6.052444, 45.074776],
+  [6.051626, 45.076819],
+  [6.049477, 45.078048],
+  [6.047814, 45.077929],
+  [6.050043, 45.078404],
+  [6.053428, 45.077088],
+  [6.054663, 45.079173],
+  [6.054936, 45.080683],
+  [6.056704, 45.080176],
+  [6.057237, 45.080443],
+  [6.057125, 45.080787],
+  [6.057889, 45.081667],
+  [6.056339, 45.081956],
+  [6.055968, 45.082882],
+  [6.053833, 45.081962],
+  [6.052539, 45.081934],
+  [6.052712, 45.080723],
+  [6.05237, 45.07995],
+  [6.048866, 45.080696],
+  [6.047507, 45.080254],
+  [6.045287, 45.081171],
+  [6.041544, 45.080266],
+  [6.039607, 45.083834],
+  [6.036847, 45.084569],
+  [6.035722, 45.085773],
+  [6.03612, 45.087829],
+  [6.033684, 45.089638],
+  [6.033572, 45.090723],
+  [6.034337, 45.091635],
+  [6.033976, 45.091776],
 ];
 
-const CENTER: [number, number] = [6.0450, 45.0800];
+// Center on the middle of the climb
+const CENTER: [number, number] = [6.045, 45.073];
 
 export default function RouteMap() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -79,7 +93,7 @@ export default function RouteMap() {
       container: containerRef.current,
       style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
       center: CENTER,
-      zoom: 12,
+      zoom: 12.5,
       pitch: 0,
       bearing: 0,
       attributionControl: false,
@@ -98,7 +112,7 @@ export default function RouteMap() {
           properties: {},
           geometry: {
             type: 'LineString',
-            coordinates: ALPE_DHUEZ_ROAD,
+            coordinates: ALPE_DHUEZ,
           },
         },
       });
@@ -138,12 +152,12 @@ export default function RouteMap() {
 
       // Start marker
       new maplibregl.Marker({ color: '#16A34A', scale: 0.4 })
-        .setLngLat(ALPE_DHUEZ_ROAD[0])
+        .setLngLat(ALPE_DHUEZ[0])
         .addTo(map);
 
       // Summit marker
       new maplibregl.Marker({ color: '#D45B45', scale: 0.4 })
-        .setLngLat(ALPE_DHUEZ_ROAD[ALPE_DHUEZ_ROAD.length - 1])
+        .setLngLat(ALPE_DHUEZ[ALPE_DHUEZ.length - 1])
         .addTo(map);
     });
 
@@ -159,7 +173,7 @@ export default function RouteMap() {
       className="w-full rounded-lg overflow-hidden"
       style={{ height: '200px' }}
       role="img"
-      aria-label="Mapa de Alpe d'Huez — subida icónica del ciclismo profesional"
+      aria-label="Mapa de Alpe d'Huez — 21 horquillas, 13.7km de subida"
     />
   );
 }
