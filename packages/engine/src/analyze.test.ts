@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { parseGCJson } from './parsers/fit.js';
-import { analyzeActivity } from './analyze.js';
-import type { AthleteConfig } from './types.js';
+import { parseGCJson } from './parsers/fit';
+import { analyzeActivity } from './analyze';
+import type { AthleteConfig } from './types';
 
 const fixturePath = join(__dirname, 'fixtures/muru-ride.json');
 const raw = readFileSync(fixturePath, 'utf-8');

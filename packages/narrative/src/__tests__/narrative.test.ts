@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivityMetrics } from '@triathlon/engine';
-import { generateMock, generateMockNarrative } from '../mock.js';
-import { parseNarrativeResponse, parseResponse } from '../format.js';
-import type { CoachAnalysis, NarrativeAnalysis } from '../types.js';
+import { generateMock, generateMockNarrative } from '../mock';
+import { parseNarrativeResponse, parseResponse } from '../format';
+import type { CoachAnalysis, NarrativeAnalysis } from '../types';
 
 // Hardcoded metrics based on a real Muru mountain ride
 const muruMetrics: ActivityMetrics = {

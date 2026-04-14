@@ -1,18 +1,18 @@
-import type { Activity, ActivityMetrics, AthleteConfig } from './types.js';
+import type { Activity, ActivityMetrics, AthleteConfig } from './types';
 import {
   calcNormalizedPower, calcAvgPower, calcTSS,
   calcIntensityFactor, calcVariabilityIndex, calcBestEfforts, calcElevation,
-} from './metrics/basic.js';
-import { calcDecoupling, calcLapMetrics } from './metrics/decoupling.js';
-import { calcPowerZones, calcHRZones, defaultPowerZones, defaultHRZones } from './metrics/zones.js';
-import { calcWBal } from './models/wbal.js';
-import { calcDurability } from './models/durability.js';
-import { calcLRBalanceDynamic } from './models/balance.js';
-import { calcEnvironmentCorrection } from './models/environment.js';
-import { calcDFAAlpha1 } from './models/dfa.js';
-import { calcMetabolicProfile } from './models/metabolic.js';
-import { calcCdA } from './models/aero.js';
-import { calcGlycogenDepletion } from './models/glycogen.js';
+} from './metrics/basic';
+import { calcDecoupling, calcLapMetrics } from './metrics/decoupling';
+import { calcPowerZones, calcHRZones, defaultPowerZones, defaultHRZones } from './metrics/zones';
+import { calcWBal } from './models/wbal';
+import { calcDurability } from './models/durability';
+import { calcLRBalanceDynamic } from './models/balance';
+import { calcEnvironmentCorrection } from './models/environment';
+import { calcDFAAlpha1 } from './models/dfa';
+import { calcMetabolicProfile } from './models/metabolic';
+import { calcCdA } from './models/aero';
+import { calcGlycogenDepletion } from './models/glycogen';
 
 /**
  * Full activity analysis — runs all metrics and models.

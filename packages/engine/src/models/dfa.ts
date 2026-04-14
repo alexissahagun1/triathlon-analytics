@@ -1,4 +1,4 @@
-import type { Sample, DFAResult } from '../types.js';
+import type { Sample, DFAResult } from '../types';
 
 /**
  * Detrended Fluctuation Analysis (DFA) alpha1
@@ -178,7 +178,6 @@ function findThresholdCrossing(
 
   const sorted = Array.from(bins.entries())
     .map(([hr, { sumAlpha, count }]) => ({ hr, alpha1: sumAlpha / count }))
-    .filter((d) => d.count !== undefined || true) // keep all
     .sort((a, b) => a.hr - b.hr);
 
   // Find crossing point

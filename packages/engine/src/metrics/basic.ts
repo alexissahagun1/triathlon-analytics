@@ -1,4 +1,4 @@
-import type { Sample, BestEfforts } from '../types.js';
+import type { Sample, BestEfforts } from '../types';
 
 /**
  * Normalized Power (Coggan)

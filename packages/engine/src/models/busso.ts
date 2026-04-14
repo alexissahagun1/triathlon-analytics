@@ -1,4 +1,4 @@
-import type { BussoFFMResult } from '../types.js';
+import type { BussoFFMResult } from '../types';
 
 /**
  * Busso Non-Linear Fitness-Fatigue Model (FFM)

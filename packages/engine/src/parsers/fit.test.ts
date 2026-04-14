@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { parseGCJson } from './fit.js';
+import { parseGCJson } from './fit';
 
 describe('parseGCJson', () => {
   const fixturePath = join(__dirname, '../fixtures/muru-ride.json');

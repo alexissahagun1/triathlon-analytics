@@ -6,7 +6,7 @@ import type {
   NarrativeAnalysis,
   NarrativeItem,
   NarrativeSection,
-} from './types.js';
+} from './types';
 
 /**
  * Parse and validate the LLM response into a NarrativeAnalysis or CoachAnalysis.

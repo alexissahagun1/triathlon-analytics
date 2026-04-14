@@ -1,4 +1,4 @@
-import type { Sample, WBalResult } from '../types.js';
+import type { Sample, WBalResult } from '../types';
 
 /**
  * W'bal — Skiba integral model

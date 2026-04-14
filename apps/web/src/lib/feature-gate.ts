@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server.js';
+import { createClient } from '@/lib/supabase/server';
 
 export type PlanFeature =
   | 'basic_metrics' | 'power_hr_zones' | 'best_efforts'

@@ -1,4 +1,4 @@
-import type { Activity, Sample, Lap, Sport } from '../types.js';
+import type { Activity, Sample, Lap, Sport } from '../types';
 
 interface GCJsonRide {
   RIDE: {
@@ -82,7 +82,7 @@ export async function parseFitFile(buffer: ArrayBuffer): Promise<Activity> {
   const parser = new FitParser({ force: true, speedUnit: 'km/h', lengthUnit: 'km' });
 
   return new Promise((resolve, reject) => {
-    parser.parse(buffer, (error: Error | null, data: any) => {
+    parser.parse(buffer, (error: string | undefined, data: any) => {
       if (error) return reject(error);
 
       const session = data.sessions?.[0];

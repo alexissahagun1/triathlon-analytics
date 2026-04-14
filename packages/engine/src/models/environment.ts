@@ -1,4 +1,4 @@
-import type { HeatAltitudeCorrection } from '../types.js';
+import type { HeatAltitudeCorrection } from '../types';
 
 /**
  * Altitude correction factor (Peronnet model, 1991)

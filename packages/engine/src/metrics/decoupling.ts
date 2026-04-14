@@ -1,5 +1,5 @@
-import type { Sample, Lap, DecouplingResult, LapMetrics } from '../types.js';
-import { calcNormalizedPower } from './basic.js';
+import type { Sample, Lap, DecouplingResult, LapMetrics } from '../types';
+import { calcNormalizedPower } from './basic';
 
 /**
  * Efficiency Factor = NP / avg HR

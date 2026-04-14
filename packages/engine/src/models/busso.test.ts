@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calcBussoFFM } from './busso.js';
+import { calcBussoFFM } from './busso';
 
 describe('Busso Non-Linear FFM', () => {
   it('returns null for insufficient data', () => {

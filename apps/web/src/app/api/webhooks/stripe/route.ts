@@ -1,7 +1,19 @@
 import { NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe.js';
-import { createAdminClient } from '@/lib/supabase/admin.js';
+import { stripe } from '@/lib/stripe';
+import { createAdminClient } from '@/lib/supabase/admin';
 import type Stripe from 'stripe';
+
+function getSubscriptionPeriod(sub: Stripe.Subscription) {
+  const item = sub.items?.data?.[0];
+  return {
+    start: item?.current_period_start
+      ? new Date(item.current_period_start * 1000).toISOString()
+      : null,
+    end: item?.current_period_end
+      ? new Date(item.current_period_end * 1000).toISOString()
+      : null,
+  };
+}
 
 export async function POST(request: Request) {
   const body = await request.text();
@@ -36,6 +48,7 @@ export async function POST(request: Request) {
       if (!teamId || !planId) break;
 
       const sub = await stripe.subscriptions.retrieve(subscriptionId);
+      const period = getSubscriptionPeriod(sub);
 
       await admin.from('subscriptions').upsert({
         team_id: teamId,
@@ -43,8 +56,8 @@ export async function POST(request: Request) {
         stripe_customer_id: session.customer as string,
         stripe_subscription_id: subscriptionId,
         status: sub.status,
-        current_period_start: new Date(sub.current_period_start * 1000).toISOString(),
-        current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+        current_period_start: period.start,
+        current_period_end: period.end,
         cancel_at_period_end: sub.cancel_at_period_end,
       }, {
         onConflict: 'stripe_subscription_id',
@@ -54,18 +67,19 @@ export async function POST(request: Request) {
     }
 
     case 'invoice.paid': {
-      const invoice = event.data.object as Stripe.Invoice;
-      const subscriptionId = invoice.subscription as string;
+      const invoice = event.data.object;
+      const subscriptionId = ((invoice as unknown) as { subscription: string }).subscription;
       if (!subscriptionId) break;
 
       const sub = await stripe.subscriptions.retrieve(subscriptionId);
+      const period = getSubscriptionPeriod(sub);
 
       await admin
         .from('subscriptions')
         .update({
           status: 'active',
-          current_period_start: new Date(sub.current_period_start * 1000).toISOString(),
-          current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+          current_period_start: period.start,
+          current_period_end: period.end,
           updated_at: new Date().toISOString(),
         })
         .eq('stripe_subscription_id', subscriptionId);
@@ -74,8 +88,8 @@ export async function POST(request: Request) {
     }
 
     case 'invoice.payment_failed': {
-      const invoice = event.data.object as Stripe.Invoice;
-      const subscriptionId = invoice.subscription as string;
+      const invoice = event.data.object;
+      const subscriptionId = ((invoice as unknown) as { subscription: string }).subscription;
       if (!subscriptionId) break;
 
       await admin
@@ -91,13 +105,14 @@ export async function POST(request: Request) {
 
     case 'customer.subscription.updated': {
       const sub = event.data.object as Stripe.Subscription;
+      const period = getSubscriptionPeriod(sub);
 
       await admin
         .from('subscriptions')
         .update({
           status: sub.status,
           cancel_at_period_end: sub.cancel_at_period_end,
-          current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+          current_period_end: period.end,
           updated_at: new Date().toISOString(),
         })
         .eq('stripe_subscription_id', sub.id);

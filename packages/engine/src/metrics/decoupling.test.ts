@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { parseGCJson } from '../parsers/fit.js';
-import { calcDecoupling, calcEF, calcLapMetrics } from './decoupling.js';
+import { parseGCJson } from '../parsers/fit';
+import { calcDecoupling, calcEF, calcLapMetrics } from './decoupling';
 
 const fixturePath = join(__dirname, '../fixtures/muru-ride.json');
 const raw = readFileSync(fixturePath, 'utf-8');

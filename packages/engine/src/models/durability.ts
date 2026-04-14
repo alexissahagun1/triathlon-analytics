@@ -1,4 +1,4 @@
-import type { Sample, DurabilityResult } from '../types.js';
+import type { Sample, DurabilityResult } from '../types';
 
 /**
  * Mean Maximal Power for a subset of samples at given duration

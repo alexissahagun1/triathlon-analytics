@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth';
 import { parseGCJson, parseFitFile, analyzeActivity } from '@triathlon/engine';
 import type { AthleteConfig } from '@triathlon/engine';
-import { refreshAthleteSummary } from '@/lib/athlete-summary.js';
+import { refreshAthleteSummary } from '@/lib/athlete-summary';
 
 export async function POST(request: Request) {
   const csrf = checkCsrf(request);

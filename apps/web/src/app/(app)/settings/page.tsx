@@ -10,7 +10,7 @@ import {
   createCheckoutSession,
   createPortalSession,
 } from '@/lib/api';
-import { createClient } from '@/lib/supabase/browser.js';
+import { createClient } from '@/lib/supabase/browser';
 import { useRouter } from 'next/navigation';
 
 export default function SettingsPage() {

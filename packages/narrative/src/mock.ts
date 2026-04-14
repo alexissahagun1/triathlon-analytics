@@ -1,5 +1,5 @@
 import type { ActivityMetrics, Sport } from '@triathlon/engine';
-import type { AnalysisResult, CoachAnalysis, CoachFlag, CoachMetricRow, NarrativeAnalysis, NarrativeItem } from './types.js';
+import type { AnalysisResult, CoachAnalysis, CoachFlag, CoachMetricRow, NarrativeAnalysis, NarrativeItem } from './types';
 
 /**
  * Generate a mock analysis WITHOUT calling the Claude API.

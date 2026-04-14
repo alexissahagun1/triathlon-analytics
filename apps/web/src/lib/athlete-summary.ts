@@ -1,4 +1,4 @@
-import { createAdminClient } from './supabase/admin.js';
+import { createAdminClient } from './supabase/admin';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const supabase = createAdminClient();

@@ -20,7 +20,7 @@ export const checkoutSchema = z.object({
 
 export function safeError(err: unknown): string {
   if (err instanceof z.ZodError) {
-    return err.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+    return err.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
   }
   return 'An unexpected error occurred';
 }

@@ -1,10 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { ActivityMetrics, Sport } from '@triathlon/engine';
-import { parseResponse } from './format.js';
-import { buildCoachSystemPrompt } from './prompts/coach-system.js';
-import { buildSystemPrompt } from './prompts/system.js';
-import { buildUserPrompt } from './prompts/user.js';
-import type { AnalysisResult, CoachAnalysis, NarrativeAnalysis } from './types.js';
+import { parseResponse } from './format';
+import { buildCoachSystemPrompt } from './prompts/coach-system';
+import { buildSystemPrompt } from './prompts/system';
+import { buildUserPrompt } from './prompts/user';
+import type { AnalysisResult, CoachAnalysis, NarrativeAnalysis } from './types';
 
 export interface GenerateOptions {
   mode?: 'athlete' | 'coach';

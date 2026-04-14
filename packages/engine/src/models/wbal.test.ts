@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calcWBal } from './wbal.js';
+import { calcWBal } from './wbal';
 
 describe('W\'bal (Skiba integral)', () => {
   it('starts at full W\' when below CP', () => {

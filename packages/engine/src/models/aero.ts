@@ -1,4 +1,4 @@
-import type { Sample, CdAEstimate } from '../types.js';
+import type { Sample, CdAEstimate } from '../types';
 
 /**
  * CdA Estimation (Martin 1998 model)

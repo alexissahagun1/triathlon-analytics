@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe.js';
-import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth.js';
-import { createAdminClient } from '@/lib/supabase/admin.js';
+import { stripe } from '@/lib/stripe';
+import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export async function POST(request: Request) {
   const csrf = checkCsrf(request);

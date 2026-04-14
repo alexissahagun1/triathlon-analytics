@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getAuthContext, isAuthError } from '@/lib/supabase/auth.js';
-import { getTeamPlan, checkNarrativeQuota } from '@/lib/feature-gate.js';
+import { getAuthContext, isAuthError } from '@/lib/supabase/auth';
+import { getTeamPlan, checkNarrativeQuota } from '@/lib/feature-gate';
 
 export async function GET() {
   const auth = await getAuthContext();

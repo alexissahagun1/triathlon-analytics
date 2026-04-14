@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calcAltitudeCorrection, calcHeatCorrection, calcEnvironmentCorrection } from './environment.js';
+import { calcAltitudeCorrection, calcHeatCorrection, calcEnvironmentCorrection } from './environment';
 
 describe('Altitude Correction', () => {
   it('returns 1.0 at sea level', () => {

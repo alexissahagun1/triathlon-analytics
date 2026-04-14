@@ -1,7 +1,7 @@
-export { generateNarrative } from './generate.js';
-export type { GenerateOptions } from './generate.js';
-export { generateMock, generateMockNarrative } from './mock.js';
-export { parseResponse, parseNarrativeResponse } from './format.js';
+export { generateNarrative } from './generate';
+export type { GenerateOptions } from './generate';
+export { generateMock, generateMockNarrative } from './mock';
+export { parseResponse, parseNarrativeResponse } from './format';
 export type {
   AnalysisResult,
   CoachAnalysis,
@@ -10,4 +10,4 @@ export type {
   NarrativeAnalysis,
   NarrativeSection,
   NarrativeItem,
-} from './types.js';
+} from './types';

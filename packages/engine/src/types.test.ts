@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Sample, Activity } from './types.js';
+import type { Sample, Activity } from './types';
 
 describe('types', () => {
   it('Sample has required fields', () => {

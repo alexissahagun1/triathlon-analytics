@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe.js';
-import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth.js';
-import { createAdminClient } from '@/lib/supabase/admin.js';
+import { stripe } from '@/lib/stripe';
+import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { z } from 'zod';
 
 const checkoutSchema = z.object({
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error('Checkout error:', err);
     const message = err instanceof z.ZodError
-      ? err.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
+      ? err.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
       : 'Failed to create checkout session';
     return NextResponse.json({ error: message }, { status: 400 });
   }

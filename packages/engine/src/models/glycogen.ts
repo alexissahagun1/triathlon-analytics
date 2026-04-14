@@ -1,4 +1,4 @@
-import type { Sample, GlycogenEstimate, MetabolicProfile } from '../types.js';
+import type { Sample, GlycogenEstimate, MetabolicProfile } from '../types';
 
 /**
  * Glycogen Depletion Estimation

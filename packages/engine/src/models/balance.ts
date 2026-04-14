@@ -1,4 +1,4 @@
-import type { Sample, LRBalanceDynamic } from '../types.js';
+import type { Sample, LRBalanceDynamic } from '../types';
 
 /**
  * L/R Balance Dynamic Tracking

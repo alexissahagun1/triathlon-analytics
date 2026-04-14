@@ -1,4 +1,4 @@
-import type { Sample, ZoneDistribution } from '../types.js';
+import type { Sample, ZoneDistribution } from '../types';
 
 interface ZoneDef {
   zone: number;

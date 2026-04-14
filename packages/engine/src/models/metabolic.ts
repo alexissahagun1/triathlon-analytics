@@ -1,4 +1,4 @@
-import type { MetabolicProfile, AthleteConfig } from '../types.js';
+import type { MetabolicProfile, AthleteConfig } from '../types';
 
 /**
  * Metabolic Profile Estimation

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calcMetabolicProfile } from './metabolic.js';
-import type { AthleteConfig } from '../types.js';
+import { calcMetabolicProfile } from './metabolic';
+import type { AthleteConfig } from '../types';
 
 describe('Metabolic Profile', () => {
   const config: AthleteConfig = {
