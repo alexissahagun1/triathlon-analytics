@@ -12,6 +12,9 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 const FlowField = dynamic(() => import('@/components/landing/FlowField'), {
   ssr: false,
 });
+const FloatingFormulas = dynamic(() => import('@/components/landing/FloatingFormulas'), {
+  ssr: false,
+});
 const PowerCurveReveal = dynamic(
   () => import('@/components/landing/PowerCurveReveal'),
   { ssr: false, loading: () => <div style={{ minHeight: '400px' }} /> }
@@ -255,7 +258,7 @@ export default function LandingPage() {
           <h1
             ref={headlineRef}
             className="font-heading text-4xl sm:text-5xl md:text-7xl lg:text-8xl max-w-5xl leading-[0.95]"
-            style={{ color: 'var(--landing-text)', perspective: '600px' }}
+            style={{ color: 'var(--landing-text)', perspective: '600px', textShadow: '0 2px 20px var(--landing-bg), 0 0 40px var(--landing-bg)' }}
           >
             EL ANÁLISIS QUE USAN
             <br />
@@ -264,7 +267,7 @@ export default function LandingPage() {
           <p
             ref={subtitleRef}
             className="font-body text-lg md:text-xl mt-6 max-w-xl"
-            style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
+            style={{ color: 'var(--landing-text)', fontWeight: 300, textShadow: '0 1px 15px var(--landing-bg), 0 0 30px var(--landing-bg)' }}
           >
             16 modelos de fisiología deportiva. Explicados en tu idioma.
           </p>
@@ -362,27 +365,20 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Flow field canvas — sits behind content */}
-        <div className="absolute inset-0 overflow-hidden">
-          {/* CSS gradient fallback before JS loads */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `radial-gradient(ellipse at 50% 60%, var(--landing-border) 0%, var(--landing-bg) 70%)`,
-              opacity: 0.3,
-            }}
-          />
-          <FlowField />
-        </div>
-
         {/* Fade into next section */}
         <div
-          className="absolute bottom-0 left-0 right-0 h-40"
+          className="absolute bottom-0 left-0 right-0 h-32"
           style={{
             background: `linear-gradient(to bottom, transparent, var(--landing-bg))`,
           }}
         />
       </section>
+
+      {/* Ambient backgrounds — cover everything BELOW the hero */}
+      <div className="fixed inset-0 z-0 pointer-events-none" style={{ top: '85vh' }}>
+        <FlowField />
+      </div>
+      <FloatingFormulas />
 
       <SectionDivider />
 

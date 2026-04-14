@@ -413,6 +413,12 @@
   }
 }
 
+/* ── Floating formulas drift ── */
+@keyframes floatFormula {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(15px, -10px) rotate(1.5deg); }
+}
+
 /* ── Respect reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
