@@ -208,36 +208,24 @@ export default function LandingPage() {
                   alt=""
                   aria-hidden="true"
                   className="w-full h-full object-cover"
-                  style={{ filter: 'saturate(0.7) brightness(0.9)', transform: 'scale(1.02)' }}
+                  style={{ filter: 'saturate(0.8) brightness(0.55)', transform: 'scale(1.02)' }}
                   loading="eager"
                 />
               </div>
             ))}
           </div>
-          {/* Gradient overlay for text legibility */}
+          {/* Bottom fade into next section */}
           <div
             className="absolute inset-0"
             style={{
-              background: `
-                linear-gradient(to bottom, var(--landing-bg) 0%, transparent 20%, transparent 70%, var(--landing-bg) 100%),
-                linear-gradient(to right, var(--landing-bg) 0%, transparent 15%, transparent 85%, var(--landing-bg) 100%)
-              `,
-              opacity: 0.4,
-            }}
-          />
-          {/* Center vignette for text area */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `radial-gradient(ellipse at 50% 45%, var(--landing-bg) 5%, transparent 50%)`,
-              opacity: 0.35,
+              background: `linear-gradient(to bottom, transparent 60%, var(--landing-bg) 100%)`,
             }}
           />
         </div>
         {/* Nav */}
         <nav className="relative z-10 flex items-center justify-between px-6 md:px-10 py-6">
           <p className="font-heading text-xl tracking-wider">
-            <span style={{ color: 'var(--landing-text)' }}>TIBU</span>
+            <span style={{ color: '#FFFFFF' }}>TIBU</span>
             <span style={{ color: 'var(--landing-accent)' }}>AI</span>
           </p>
           <a
@@ -258,7 +246,7 @@ export default function LandingPage() {
           <h1
             ref={headlineRef}
             className="font-heading text-4xl sm:text-5xl md:text-7xl lg:text-8xl max-w-5xl leading-[0.95]"
-            style={{ color: 'var(--landing-text)', perspective: '600px', textShadow: '0 2px 20px var(--landing-bg), 0 0 40px var(--landing-bg)' }}
+            style={{ color: '#FFFFFF', perspective: '600px', textShadow: '0 2px 8px rgba(0,0,0,0.6), 0 4px 30px rgba(0,0,0,0.4)' }}
           >
             EL ANÁLISIS QUE USAN
             <br />
@@ -267,7 +255,7 @@ export default function LandingPage() {
           <p
             ref={subtitleRef}
             className="font-body text-lg md:text-xl mt-6 max-w-xl"
-            style={{ color: 'var(--landing-text)', fontWeight: 300, textShadow: '0 1px 15px var(--landing-bg), 0 0 30px var(--landing-bg)' }}
+            style={{ color: 'rgba(255,255,255,0.9)', fontWeight: 300, textShadow: '0 1px 6px rgba(0,0,0,0.5), 0 2px 20px rgba(0,0,0,0.3)' }}
           >
             16 modelos de fisiología deportiva. Explicados en tu idioma.
           </p>
@@ -284,12 +272,12 @@ export default function LandingPage() {
           <div
             ref={dataStripRef}
             className="mt-16 flex items-center gap-8 md:gap-12 font-data text-xs tracking-wider"
-            style={{ color: 'var(--landing-text-secondary)' }}
+            style={{ color: 'rgba(255,255,255,0.7)', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}
           >
             <div className="text-center">
               <span
                 className="block text-2xl md:text-3xl font-semibold"
-                style={{ color: 'var(--landing-text)' }}
+                style={{ color: '#FFFFFF' }}
               >
                 237<span className="text-sm ml-0.5">W</span>
               </span>
@@ -299,13 +287,13 @@ export default function LandingPage() {
               style={{
                 width: '1px',
                 height: '40px',
-                background: 'var(--landing-border)',
+                background: 'rgba(255,255,255,0.25)',
               }}
             />
             <div className="text-center">
               <span
                 className="block text-2xl md:text-3xl font-semibold"
-                style={{ color: 'var(--landing-text)' }}
+                style={{ color: '#FFFFFF' }}
               >
                 9.4<span className="text-sm ml-0.5">%</span>
               </span>
@@ -315,13 +303,13 @@ export default function LandingPage() {
               style={{
                 width: '1px',
                 height: '40px',
-                background: 'var(--landing-border)',
+                background: 'rgba(255,255,255,0.25)',
               }}
             />
             <div className="text-center">
               <span
                 className="block text-2xl md:text-3xl font-semibold"
-                style={{ color: 'var(--landing-text)' }}
+                style={{ color: '#FFFFFF' }}
               >
                 72
               </span>
@@ -332,7 +320,7 @@ export default function LandingPage() {
               style={{
                 width: '1px',
                 height: '40px',
-                background: 'var(--landing-border)',
+                background: 'rgba(255,255,255,0.25)',
               }}
             />
             <div className="hidden md:block text-center">
