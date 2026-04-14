@@ -1,15 +1,14 @@
 -- ============================================================
--- 002: Auth integration, plans, subscriptions, RLS hardening
+-- 002: Plans, subscriptions, narrative usage tracking
+-- Depends on: 001_initial_schema, 20260414072624_auth_system
+-- NOTE: Auth linking + core RLS handled by auth_system migration.
+--       This migration adds subscription/billing infrastructure only.
 -- ============================================================
 
--- 1. Link athletes to auth users
-ALTER TABLE athletes ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_athletes_user ON athletes(user_id) WHERE user_id IS NOT NULL;
-
--- 2. Add stripe_customer_id to teams
+-- 1. Add stripe_customer_id to teams
 ALTER TABLE teams ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT;
 
--- 3. Plans reference table
+-- 2. Plans reference table
 CREATE TABLE IF NOT EXISTS plans (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -20,7 +19,7 @@ CREATE TABLE IF NOT EXISTS plans (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- 4. Subscriptions
+-- 3. Subscriptions
 CREATE TABLE IF NOT EXISTS subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   team_id UUID REFERENCES teams(id) NOT NULL,
@@ -39,7 +38,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 CREATE INDEX IF NOT EXISTS idx_subscriptions_team ON subscriptions(team_id);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_stripe ON subscriptions(stripe_subscription_id);
 
--- 5. Narrative usage tracking (Free tier limit: 3/month)
+-- 4. Narrative usage tracking (Free tier limit: 3/month)
 CREATE TABLE IF NOT EXISTS narrative_usage (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   team_id UUID REFERENCES teams(id) NOT NULL,
@@ -51,7 +50,7 @@ CREATE TABLE IF NOT EXISTS narrative_usage (
 
 CREATE INDEX IF NOT EXISTS idx_narrative_usage_team_month ON narrative_usage(team_id, month);
 
--- 6. Seed plans
+-- 5. Seed plans
 INSERT INTO plans (id, name, stripe_price_id, monthly_price_mxn, features, max_narratives_per_month) VALUES
   ('free', 'Free', NULL, 0, '{
     "basic_metrics": true,
@@ -124,82 +123,15 @@ INSERT INTO plans (id, name, stripe_price_id, monthly_price_mxn, features, max_n
   }', NULL)
 ON CONFLICT (id) DO NOTHING;
 
--- 7. Drop old open policies
-DROP POLICY IF EXISTS "Open read" ON teams;
-DROP POLICY IF EXISTS "Open write" ON teams;
-DROP POLICY IF EXISTS "Open read" ON athletes;
-DROP POLICY IF EXISTS "Open write" ON athletes;
-DROP POLICY IF EXISTS "Open read" ON activities;
-DROP POLICY IF EXISTS "Open write" ON activities;
-DROP POLICY IF EXISTS "Open read" ON activity_samples;
-DROP POLICY IF EXISTS "Open write" ON activity_samples;
+-- 6. RLS for new tables (using helper functions from auth_system migration)
 
--- 8. New RLS policies — team-scoped via authenticated user
-
--- Teams: members can read their team
-CREATE POLICY "team_select" ON teams FOR SELECT TO authenticated
-  USING (id IN (
-    SELECT team_id FROM athletes WHERE user_id = (SELECT auth.uid())
-  ));
-
--- Athletes: team members can read all team athletes
-CREATE POLICY "athlete_select" ON athletes FOR SELECT TO authenticated
-  USING (team_id IN (
-    SELECT team_id FROM athletes WHERE user_id = (SELECT auth.uid())
-  ));
-
--- Athletes: users can update their own record
-CREATE POLICY "athlete_update_own" ON athletes FOR UPDATE TO authenticated
-  USING (user_id = (SELECT auth.uid()))
-  WITH CHECK (user_id = (SELECT auth.uid()));
-
--- Activities: team members can read all team activities
-CREATE POLICY "activity_select" ON activities FOR SELECT TO authenticated
-  USING (athlete_id IN (
-    SELECT id FROM athletes WHERE team_id IN (
-      SELECT team_id FROM athletes WHERE user_id = (SELECT auth.uid())
-    )
-  ));
-
--- Activities: athletes can insert for themselves
-CREATE POLICY "activity_insert_own" ON activities FOR INSERT TO authenticated
-  WITH CHECK (athlete_id IN (
-    SELECT id FROM athletes WHERE user_id = (SELECT auth.uid())
-  ));
-
--- Activity samples: same scope as activities
-CREATE POLICY "samples_select" ON activity_samples FOR SELECT TO authenticated
-  USING (activity_id IN (
-    SELECT id FROM activities WHERE athlete_id IN (
-      SELECT id FROM athletes WHERE team_id IN (
-        SELECT team_id FROM athletes WHERE user_id = (SELECT auth.uid())
-      )
-    )
-  ));
-
-CREATE POLICY "samples_insert" ON activity_samples FOR INSERT TO authenticated
-  WITH CHECK (activity_id IN (
-    SELECT id FROM activities WHERE athlete_id IN (
-      SELECT id FROM athletes WHERE user_id = (SELECT auth.uid())
-    )
-  ));
-
--- Subscriptions: team members can read
-CREATE POLICY "subscription_select" ON subscriptions FOR SELECT TO authenticated
-  USING (team_id IN (
-    SELECT team_id FROM athletes WHERE user_id = (SELECT auth.uid())
-  ));
-
--- Plans: everyone can read
 ALTER TABLE plans ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "plans_select" ON plans FOR SELECT TO authenticated USING (true);
 
--- Narrative usage: team members can read their team's usage
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "subscription_select" ON subscriptions FOR SELECT TO authenticated
+  USING (team_id = (SELECT public.get_my_team_id()));
+
 ALTER TABLE narrative_usage ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "narrative_usage_select" ON narrative_usage FOR SELECT TO authenticated
-  USING (team_id IN (
-    SELECT team_id FROM athletes WHERE user_id = (SELECT auth.uid())
-  ));
-
--- Subscriptions RLS
-ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+  USING (team_id = (SELECT public.get_my_team_id()));
