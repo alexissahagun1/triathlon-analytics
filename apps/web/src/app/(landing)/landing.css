@@ -96,11 +96,171 @@
   }
 }
 
-/* Respect reduced motion */
+/* ── Scroll progress bar ── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 10000;
+  pointer-events: none;
+  background: transparent;
+}
+
+.scroll-progress::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--landing-accent);
+  transform-origin: left;
+  transform: scaleX(var(--scroll-progress, 0));
+  will-change: transform;
+}
+
+/* ── Feature grid hover ── */
+.feature-cell {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.feature-cell:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  z-index: 1;
+  position: relative;
+}
+
+/* ── CTA pulse glow ── */
+@keyframes cta-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 91, 69, 0.4); }
+  50% { box-shadow: 0 0 16px 4px rgba(212, 91, 69, 0.15); }
+}
+
+.cta-glow {
+  animation: cta-pulse 3s ease-in-out infinite;
+}
+
+.cta-glow:hover {
+  transform: scale(1.05);
+  transition: transform 200ms ease;
+}
+
+/* ── Section divider draw ── */
+@keyframes draw-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.section-divider {
+  height: 1px;
+  background: var(--landing-border);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.section-divider.visible {
+  animation: draw-line 0.8s ease-out forwards;
+}
+
+/* ── Toggle slide background ── */
+.toggle-pill {
+  position: relative;
+}
+
+.toggle-pill .toggle-bg {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 9999px;
+  background: var(--landing-text);
+  transition: left 300ms cubic-bezier(0.4, 0, 0.2, 1), width 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+}
+
+.toggle-pill button {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Dashed underline → solid on hover ── */
+.link-dashed {
+  border-bottom: 1px dashed var(--landing-accent);
+  transition: border-bottom-style 200ms ease;
+}
+
+.link-dashed:hover {
+  border-bottom-style: solid;
+}
+
+/* ── Pricing breathing glow ── */
+@keyframes breathing-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 91, 69, 0); }
+  50% { box-shadow: 0 0 20px 2px rgba(212, 91, 69, 0.08); }
+}
+
+.pricing-highlight {
+  animation: breathing-glow 4s ease-in-out infinite;
+}
+
+/* ── StatsCounter animated underline ── */
+@keyframes underline-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.stat-underline {
+  height: 1px;
+  background: var(--landing-accent);
+  transform-origin: center;
+  transform: scaleX(0);
+  opacity: 0.4;
+}
+
+.stat-underline.visible {
+  animation: underline-draw 0.6s ease-out 0.3s forwards;
+}
+
+/* ── Feature SVG continuous animations ── */
+@keyframes oscillate-wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes flow-wind {
+  0% { transform: translateX(-8px); opacity: 0; }
+  30% { opacity: 0.4; }
+  70% { opacity: 0.4; }
+  100% { transform: translateX(8px); opacity: 0; }
+}
+
+@keyframes pulse-gap {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes deplete-fuel {
+  0% { width: 50px; }
+  100% { width: 8px; }
+}
+
+@keyframes breathe-scale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { r: 3; opacity: 0.8; }
+  50% { r: 5; opacity: 1; }
+}
+
+/* ── Respect reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .scroll-progress::after {
+    display: none;
   }
 }

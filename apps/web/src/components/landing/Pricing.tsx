@@ -22,7 +22,7 @@ const tiers = [
   {
     name: 'Free',
     price: '$0',
-    period: 'para siempre',
+    period: 'MXN para siempre',
     features: [
       { text: 'Análisis de actividad básico', included: true },
       { text: 'Potencia normalizada + IF', included: true },
@@ -36,8 +36,8 @@ const tiers = [
   },
   {
     name: 'Athlete',
-    price: '$4.99',
-    period: '/mes',
+    price: '$99',
+    period: 'MXN/mes',
     features: [
       { text: 'Todo en Free', included: true },
       { text: 'Smart Insights ilimitados', included: true },
@@ -51,8 +51,8 @@ const tiers = [
   },
   {
     name: 'Elite',
-    price: '$9.99',
-    period: '/mes',
+    price: '$199',
+    period: 'MXN/mes',
     features: [
       { text: 'Todo en Athlete', included: true },
       { text: '16 modelos completos', included: true },
@@ -178,7 +178,7 @@ export default function Pricing() {
           className="font-body text-sm text-center mt-8"
           style={{ color: 'var(--landing-text-secondary)', fontWeight: 300 }}
         >
-          TrainingPeaks cobra $11.25/mes por menos.
+          TrainingPeaks cobra $230 MXN/mes por menos.
         </p>
       </div>
     </section>
