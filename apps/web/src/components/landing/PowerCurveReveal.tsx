@@ -50,9 +50,9 @@ export default function PowerCurveReveal() {
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: section,
-        start: 'top 70%',
-        end: 'bottom 30%',
-        scrub: 1,
+        start: 'top 80%',
+        end: 'top 20%',
+        scrub: 0.5,
       },
     });
 
@@ -87,9 +87,9 @@ export default function PowerCurveReveal() {
         stagger: 0.05,
         scrollTrigger: {
           trigger: section,
-          start: 'top 50%',
-          end: 'bottom 40%',
-          scrub: 1,
+          start: 'top 60%',
+          end: 'top 20%',
+          scrub: 0.5,
         },
       });
     }
