@@ -26,7 +26,7 @@ const tiers = [
     features: [
       { text: 'Análisis de actividad básico', included: true },
       { text: 'Potencia normalizada + IF', included: true },
-      { text: 'Narrativa IA (3/mes)', included: true },
+      { text: 'Smart Insights (3/mes)', included: true },
       { text: 'Durability Index', included: false },
       { text: 'DFA α1 / VLamax', included: false },
       { text: 'Exportación de datos', included: false },
@@ -40,7 +40,7 @@ const tiers = [
     period: '/mes',
     features: [
       { text: 'Todo en Free', included: true },
-      { text: 'Narrativa IA ilimitada', included: true },
+      { text: 'Smart Insights ilimitados', included: true },
       { text: 'Durability Index', included: true },
       { text: 'DFA α1 / VLamax', included: true },
       { text: 'Glycogen + CdA', included: true },
