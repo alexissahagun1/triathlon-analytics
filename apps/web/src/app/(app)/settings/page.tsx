@@ -1,25 +1,64 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useMode } from '@/lib/hooks/useMode';
-import { uploadActivity, updateAthlete } from '@/lib/api';
+import {
+  updateAthlete,
+  uploadActivity,
+  fetchSubscription,
+  createCheckoutSession,
+  createPortalSession,
+} from '@/lib/api';
+import { createClient } from '@/lib/supabase/browser.js';
+import { useRouter } from 'next/navigation';
 
 export default function SettingsPage() {
   const { mode, theme, setMode, setTheme } = useMode();
-  const [weight, setWeight] = useState('72');
-  const [ftp, setFtp] = useState('270');
+  const [weight, setWeight] = useState('');
+  const [ftp, setFtp] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveResult, setSaveResult] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadResult, setUploadResult] = useState<string | null>(null);
+  const [subscription, setSubscription] = useState<{
+    plan: { id: string; name: string };
+    narrativeQuota: { used: number; limit: number | null };
+  } | null>(null);
+  const [athleteId, setAthleteId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      const { data } = await supabase
+        .from('athletes')
+        .select('id, weight_kg, ftp')
+        .eq('auth_id', user.id)
+        .single();
+      if (data) {
+        setAthleteId(data.id);
+        setWeight(String(data.weight_kg ?? 70));
+        setFtp(String(data.ftp ?? ''));
+      }
+    });
+
+    fetchSubscription()
+      .then(setSubscription)
+      .catch(() => {});
+  }, []);
 
   const handleSave = async () => {
+    if (!athleteId) return;
     setSaving(true);
     setSaveResult(null);
     try {
-      await updateAthlete('a1', { weightKg: parseFloat(weight), ftp: parseInt(ftp) });
+      await updateAthlete(athleteId, {
+        weight_kg: parseFloat(weight),
+        ftp: ftp ? parseInt(ftp) : undefined,
+      });
       setSaveResult('Guardado');
     } catch {
       setSaveResult('Error al guardar');
@@ -34,8 +73,8 @@ export default function SettingsPage() {
     setUploading(true);
     setUploadResult(null);
     try {
-      const result = await uploadActivity('a1', file);
-      setUploadResult(`Subida: ${result.sport} \u2014 ${result.distanceKm?.toFixed(1)}km`);
+      const result = await uploadActivity(file);
+      setUploadResult(`Subida: ${result.sport} — ${result.distanceKm?.toFixed(1)}km`);
     } catch {
       setUploadResult('Error al subir');
     } finally {
@@ -43,9 +82,33 @@ export default function SettingsPage() {
     }
   };
 
+  const handleCheckout = async (planId: 'athlete' | 'elite') => {
+    try {
+      const { url } = await createCheckoutSession(planId);
+      if (url) window.location.href = url;
+    } catch {
+      // silent
+    }
+  };
+
+  const handlePortal = async () => {
+    try {
+      const { url } = await createPortalSession();
+      if (url) window.location.href = url;
+    } catch {
+      // silent
+    }
+  };
+
+  const handleLogout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push('/');
+    router.refresh();
+  };
+
   return (
     <div className="max-w-[600px] mx-auto px-5 sm:px-8">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -55,6 +118,53 @@ export default function SettingsPage() {
           Ajustes
         </h1>
       </motion.div>
+
+      {/* Subscription */}
+      <div className="py-6 border-b border-border-1">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
+          Plan
+        </span>
+        {subscription ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-[14px] font-medium text-text-1">{subscription.plan.name}</span>
+                {subscription.narrativeQuota.limit !== null && (
+                  <span className="text-[10px] text-text-3 ml-2">
+                    {subscription.narrativeQuota.used}/{subscription.narrativeQuota.limit} insights este mes
+                  </span>
+                )}
+              </div>
+              {subscription.plan.id !== 'free' && (
+                <button
+                  onClick={handlePortal}
+                  className="text-[10px] text-accent hover:underline cursor-pointer"
+                >
+                  Gestionar
+                </button>
+              )}
+            </div>
+            {subscription.plan.id === 'free' && (
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleCheckout('athlete')}
+                  className="flex-1 min-h-[44px] text-[11px] font-medium bg-accent text-surface-0 py-2 rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                >
+                  Athlete — $99/mes
+                </button>
+                <button
+                  onClick={() => handleCheckout('elite')}
+                  className="flex-1 min-h-[44px] text-[11px] font-medium border border-accent text-accent py-2 rounded-lg cursor-pointer hover:bg-accent/10 transition-colors"
+                >
+                  Elite — $199/mes
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="h-10 bg-surface-1 rounded-lg animate-pulse" />
+        )}
+      </div>
 
       {/* Mode */}
       <div className="py-6 border-b border-border-1">
@@ -153,19 +263,8 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Garmin */}
-      <div className="py-6 border-b border-border-1">
-        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
-          Garmin Connect
-        </span>
-        <button className="min-h-[44px] text-[11px] font-medium text-text-2 border border-border-1 px-5 py-2 rounded-lg cursor-pointer hover:border-accent hover:text-accent transition-all duration-200">
-          Conectar
-        </button>
-        <p className="text-[10px] text-text-4 mt-2">Sincroniza actividades automaticamente</p>
-      </div>
-
       {/* Upload */}
-      <div className="py-6">
+      <div className="py-6 border-b border-border-1">
         <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
           Subir actividad
         </span>
@@ -187,6 +286,16 @@ export default function SettingsPage() {
             {uploadResult}
           </p>
         )}
+      </div>
+
+      {/* Logout */}
+      <div className="py-6">
+        <button
+          onClick={handleLogout}
+          className="min-h-[44px] text-[11px] font-medium text-danger border border-danger/30 px-5 py-2 rounded-lg cursor-pointer hover:bg-danger/10 transition-colors"
+        >
+          Cerrar sesion
+        </button>
       </div>
 
       <div className="h-16" />
