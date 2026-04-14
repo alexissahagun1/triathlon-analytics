@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '../../../../lib/prisma.js';
+import { supabase } from '../../../../lib/supabase.js';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -9,27 +9,39 @@ export async function GET(request: Request) {
   const since = new Date();
   since.setDate(since.getDate() - days);
 
-  const athletes = await prisma.athlete.findMany({
-    include: {
-      activities: {
-        where: { startTime: { gte: since } },
-        select: { metrics: true, durationSecs: true, distanceKm: true },
-      },
-    },
-  });
+  // Get all athletes
+  const { data: athletes } = await supabase
+    .from('athletes')
+    .select('id, name');
 
-  const rankings = athletes
+  // Get activities in date range
+  const { data: activities } = await supabase
+    .from('activities')
+    .select('athlete_id, metrics, duration_secs, distance_km')
+    .gte('start_time', since.toISOString());
+
+  const athleteMap = new Map((athletes ?? []).map((a) => [a.id, a.name]));
+  const actByAthlete = new Map<string, typeof activities>();
+
+  for (const act of activities ?? []) {
+    const list = actByAthlete.get(act.athlete_id) ?? [];
+    list.push(act);
+    actByAthlete.set(act.athlete_id, list);
+  }
+
+  const rankings = (athletes ?? [])
     .map((athlete) => {
+      const acts = actByAthlete.get(athlete.id) ?? [];
       let value = 0;
 
-      for (const act of athlete.activities) {
+      for (const act of acts) {
         if (metric === 'tss' && act.metrics) {
-          const m = JSON.parse(act.metrics);
+          const m = act.metrics as Record<string, number>;
           value += m.tss ?? 0;
         } else if (metric === 'duration') {
-          value += act.durationSecs;
+          value += act.duration_secs;
         } else if (metric === 'distance') {
-          value += act.distanceKm;
+          value += act.distance_km;
         } else if (metric === 'activities') {
           value += 1;
         }
@@ -40,7 +52,7 @@ export async function GET(request: Request) {
         name: athlete.name,
         metric,
         value: Math.round(value * 10) / 10,
-        activityCount: athlete.activities.length,
+        activityCount: acts.length,
       };
     })
     .sort((a, b) => b.value - a.value);

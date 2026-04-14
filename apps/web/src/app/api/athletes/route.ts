@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '../../../lib/prisma.js';
+import { supabase } from '../../../lib/supabase.js';
 
 export async function GET() {
-  const athletes = await prisma.athlete.findMany({
-    include: {
-      team: { select: { name: true } },
-      _count: { select: { activities: true } },
-    },
-    orderBy: { name: 'asc' },
-  });
+  const { data: athletes, error } = await supabase
+    .from('athletes')
+    .select('*, teams(name)')
+    .order('name');
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
 
   return NextResponse.json(athletes);
 }
@@ -16,23 +17,39 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, email, weightKg, ftp, cp, wPrime, maxHR, lthr, restingHR, vo2max, teamId } = body;
+    const { name, email, weight_kg, ftp, cp, w_prime, max_hr, lthr, resting_hr, vo2max, team_id } = body;
 
-    if (!name || !teamId) {
+    if (!name || !team_id) {
       return NextResponse.json(
-        { error: 'name and teamId are required' },
+        { error: 'name and team_id are required' },
         { status: 400 },
       );
     }
 
-    const team = await prisma.team.findUnique({ where: { id: teamId } });
+    // Verify team exists
+    const { data: team } = await supabase
+      .from('teams')
+      .select('id')
+      .eq('id', team_id)
+      .single();
+
     if (!team) {
       return NextResponse.json({ error: 'Team not found' }, { status: 404 });
     }
 
-    const athlete = await prisma.athlete.create({
-      data: { name, email, weightKg: weightKg ?? 70, ftp, cp, wPrime, maxHR, lthr, restingHR, vo2max, teamId },
-    });
+    const { data: athlete, error } = await supabase
+      .from('athletes')
+      .insert({
+        name,
+        email,
+        weight_kg: weight_kg ?? 70,
+        ftp, cp, w_prime, max_hr, lthr, resting_hr, vo2max,
+        team_id,
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
 
     return NextResponse.json(athlete, { status: 201 });
   } catch (err) {

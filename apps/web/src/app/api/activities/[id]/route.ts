@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '../../../../lib/prisma.js';
+import { supabase } from '../../../../lib/supabase.js';
 
 export async function GET(
   _request: Request,
@@ -7,18 +7,25 @@ export async function GET(
 ) {
   const { id } = await params;
 
-  const activity = await prisma.activity.findUnique({
-    where: { id },
-    include: { athlete: { select: { name: true, weightKg: true, ftp: true } } },
-  });
+  const { data: activity, error } = await supabase
+    .from('activities')
+    .select('*, athletes(name, weight_kg, ftp)')
+    .eq('id', id)
+    .single();
 
-  if (!activity) {
+  if (error || !activity) {
     return NextResponse.json({ error: 'Activity not found' }, { status: 404 });
   }
 
+  // Fetch samples separately (large payload, only on detail)
+  const { data: sampleRow } = await supabase
+    .from('activity_samples')
+    .select('samples')
+    .eq('activity_id', id)
+    .single();
+
   return NextResponse.json({
     ...activity,
-    metrics: activity.metrics ? JSON.parse(activity.metrics) : null,
-    samples: activity.samples ? JSON.parse(activity.samples) : null,
+    samples: sampleRow?.samples ?? null,
   });
 }

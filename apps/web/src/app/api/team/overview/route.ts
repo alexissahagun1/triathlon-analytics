@@ -1,28 +1,26 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '../../../../lib/prisma.js';
+import { supabase } from '../../../../lib/supabase.js';
 
 export async function GET() {
-  const athletes = await prisma.athlete.findMany({
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      ftp: true,
-      weightKg: true,
-      latestMetrics: true,
-    },
-    orderBy: { name: 'asc' },
-  });
+  const { data: athletes, error } = await supabase
+    .from('athletes')
+    .select('id, name, email, avatar_url, ftp, weight_kg, latest_metrics, is_coach')
+    .order('name');
 
-  const overview = athletes.map((a) => {
-    const metrics = a.latestMetrics ? JSON.parse(a.latestMetrics) : null;
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  const overview = (athletes ?? []).map((a) => {
+    const metrics = a.latest_metrics as Record<string, any> | null;
     return {
       id: a.id,
       name: a.name,
       email: a.email,
-      avatar: null, // TODO: avatar/photo URL
+      avatar: a.avatar_url,
       ftp: a.ftp,
-      weightKg: a.weightKg,
+      weightKg: a.weight_kg,
+      isCoach: a.is_coach,
       lastActivityDate: metrics?.lastActivityDate ?? null,
       lastActivitySport: metrics?.lastActivitySport ?? null,
       ctl: metrics?.ctl ?? 0,
