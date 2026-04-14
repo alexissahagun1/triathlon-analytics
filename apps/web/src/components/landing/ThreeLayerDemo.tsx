@@ -2,9 +2,6 @@
 
 import { useState, useRef, useEffect } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export default function ThreeLayerDemo() {
   const [layer, setLayer] = useState(1);
@@ -13,27 +10,8 @@ export default function ThreeLayerDemo() {
   const layer2Ref = useRef<HTMLDivElement>(null);
   const layer3Ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches) return;
-
-    ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: '+=100%',
-      pin: true,
-      pinSpacing: true,
-    });
-
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => {
-        if (t.vars.trigger === section) t.kill();
-      });
-    };
-  }, []);
+  // No pin — this section is interactive by click, not scroll.
+  // Pinning here creates a "dead zone" where scrolling does nothing visible.
 
   useEffect(() => {
     if (layer >= 2 && layer2Ref.current) {
@@ -55,7 +33,7 @@ export default function ThreeLayerDemo() {
   return (
     <section
       ref={sectionRef}
-      className="landing-section min-h-screen flex items-center"
+      className="landing-section"
     >
       <div className="max-w-4xl mx-auto w-full">
         <h2
