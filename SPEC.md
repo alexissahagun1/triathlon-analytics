@@ -11,8 +11,11 @@ A Next.js web platform that gives triathlon teams (50+ athletes) analysis tools 
 ## Users & Access
 
 - **Team of ~50 athletes** (triathletes — swim/bike/run)
+- **Coach/entrenador** — studied sports science, uses technical terminology daily
 - **Open access model:** everyone sees everyone's data
-- **No role-based restrictions** initially (no coach vs athlete distinction)
+- **Two view modes:**
+  - **Athlete mode** (default) — 3-layer progressive depth (humano/curioso/nerd)
+  - **Coach mode** — technical terminology used freely (Pw:HR, CTL, VLamax, etc.) with tooltips as reminders, NOT as education. Assumes the coach knows the concepts but may need a quick refresher on a specific abbreviation.
 
 ---
 
@@ -35,11 +38,31 @@ Every metric, chart, and insight has 3 layers. The default is always Layer 1.
 | 2 | **Curioso** | Expandable inline explanation + visual | Clickable "motor aerobico" expands to show heart pumping harder for same power, with simple animation |
 | 3 | **Nerd** | Raw numbers, formulas, paper references | Pw:HR 9.4%, NP/HR ratio 1.65 vs 1.49, cite Coggan & Allen |
 
+### Coach Mode (Vista Entrenador)
+
+Separate view for the coach who studied sports science. NOT a 4th layer — a different mode entirely.
+
+| Aspect | Athlete Mode | Coach Mode |
+|---|---|---|
+| Default language | Layer 1 (humano) | Technical terms directly (NP, TSS, Pw:HR, VLamax) |
+| Tooltips | Educational (Layer 2 explanations) | Quick reminders — 1-line definition, not a lesson |
+| Dashboard focus | "How am I doing?" | "Who needs attention?" — flags, alerts, comparisons |
+| Activity view | Narrative-first ("lo bueno/mejorable/peor") | Data-first — tables, charts, raw metrics front and center |
+| Team view | Social — see teammates | Analytical — load monitoring, injury risk flags, periodization compliance |
+| Extra features | None | Batch athlete comparison, load prescription tools, periodization calendar, CSV export of metrics |
+
+**Coach mode is toggled in settings** (not per-page). When active:
+- All metrics show their technical abbreviations: NP, IF, TSS, CTL, ATL, TSB, Pw:HR, EF, VI, W'bal, VLamax, FatMax, MLSS, DFA α1
+- Hovering any abbreviation shows a **1-line tooltip reminder** (e.g., "Pw:HR — Aerobic decoupling, compares efficiency first half vs second half. <5% = good aerobic base")
+- The "lo bueno/mejorable/peor" narrative is replaced by a structured metrics table with red/yellow/green flags
+- Team view shows a triage dashboard: who's fatigued, who's at injury risk, who's peaking
+
 **Key UX principles:**
-- Layer 1 is ALWAYS the default. Never force depth.
+- Layer 1 is ALWAYS the default for athlete mode. Never force depth.
 - Layer 2 expands inline (no popups, no modals). Subtle visual cue (underline, slight color).
 - Layer 3 is a collapsible section at the bottom or a toggle.
 - Once someone has seen a Layer 2 explanation, they can dismiss it permanently (localStorage).
+- Coach mode assumes expertise — never condescending, just efficient.
 
 ---
 
