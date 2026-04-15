@@ -10,6 +10,7 @@ import {
   createCheckoutSession,
   createPortalSession,
 } from '@/lib/api';
+import GarminConnect from '@/components/settings/GarminConnect';
 import { createClient } from '@/lib/supabase/browser';
 import { useRouter } from 'next/navigation';
 
@@ -26,6 +27,8 @@ export default function SettingsPage() {
     narrativeQuota: { used: number; limit: number | null };
   } | null>(null);
   const [athleteId, setAthleteId] = useState<string | null>(null);
+  const [garminEmail, setGarminEmail] = useState<string | null>(null);
+  const [garminLastSync, setGarminLastSync] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -42,6 +45,18 @@ export default function SettingsPage() {
         setAthleteId(data.id);
         setWeight(String(data.weight_kg ?? 70));
         setFtp(String(data.ftp ?? ''));
+
+        // Fetch Garmin connection status
+        const { data: secrets } = await supabase
+          .from('athlete_secrets')
+          .select('garmin_email, garmin_last_sync')
+          .eq('athlete_id', data.id)
+          .single();
+
+        if (secrets) {
+          setGarminEmail(secrets.garmin_email);
+          setGarminLastSync(secrets.garmin_last_sync);
+        }
       }
     });
 
@@ -286,6 +301,14 @@ export default function SettingsPage() {
             {uploadResult}
           </p>
         )}
+      </div>
+
+      {/* Garmin */}
+      <div className="py-6 border-b border-border-1">
+        <span className="text-[9px] tracking-[0.12em] uppercase font-semibold text-text-4 block mb-4">
+          Garmin Connect
+        </span>
+        <GarminConnect garminEmail={garminEmail} lastSync={garminLastSync} />
       </div>
 
       {/* Logout */}
