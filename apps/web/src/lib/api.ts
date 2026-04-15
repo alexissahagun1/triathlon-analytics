@@ -82,3 +82,28 @@ export async function createPortalSession() {
   });
   return res.json();
 }
+
+export async function connectGarmin(email: string, password: string, mfaCode?: string) {
+  const res = await authFetch(`${BASE}/api/garmin/connect`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, mfa_code: mfaCode }),
+  });
+  return res.json();
+}
+
+export async function syncGarmin(sinceDate?: string) {
+  const res = await authFetch(`${BASE}/api/garmin/sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ since_date: sinceDate }),
+  });
+  return res.json();
+}
+
+export async function disconnectGarmin() {
+  const res = await authFetch(`${BASE}/api/garmin/disconnect`, {
+    method: 'POST',
+  });
+  return res.json();
+}
