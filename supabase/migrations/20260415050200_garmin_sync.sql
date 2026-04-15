@@ -1,3 +1,6 @@
+-- Fix: garmin_tokens is jsonb but we store encrypted strings — change to text
+ALTER TABLE athlete_secrets ALTER COLUMN garmin_tokens TYPE text USING garmin_tokens::text;
+
 -- Track Garmin connection metadata
 ALTER TABLE athlete_secrets ADD COLUMN IF NOT EXISTS garmin_email text;
 ALTER TABLE athlete_secrets ADD COLUMN IF NOT EXISTS garmin_last_sync timestamptz;

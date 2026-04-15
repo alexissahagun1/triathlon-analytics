@@ -1,8 +1,5 @@
 import os
-import io
 import json
-import base64
-import tempfile
 from datetime import datetime, timedelta, timezone
 
 from fastapi import FastAPI, Header, HTTPException
@@ -68,9 +65,8 @@ class ErrorResponse(BaseModel):
 
 def load_garmin_from_tokens(tokens_json: str) -> Garmin:
     """Create a Garmin instance and restore session from serialized tokens."""
-    tokens = json.loads(tokens_json)
     garmin = Garmin()
-    garmin.garth.loads(tokens)
+    garmin.garth.loads(tokens_json)
     return garmin
 
 

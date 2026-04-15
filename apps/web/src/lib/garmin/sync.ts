@@ -6,7 +6,7 @@ import { refreshAthleteSummary } from '@/lib/athlete-summary';
 import { encryptTokens, decryptTokens } from './crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:8000';
+const BACKEND_URL = process.env.BACKEND_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://127.0.0.1:8000');
 const SERVICE_SECRET = process.env.GARMIN_SERVICE_SECRET || '';
 
 interface GarminSyncActivity {

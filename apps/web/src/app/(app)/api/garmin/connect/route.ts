@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContext, isAuthError, checkCsrf } from '@/lib/supabase/auth';
 import { encryptTokens } from '@/lib/garmin/crypto';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:8000';
+const BACKEND_URL = process.env.BACKEND_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://127.0.0.1:8000');
 const SERVICE_SECRET = process.env.GARMIN_SERVICE_SECRET || '';
 
 export async function POST(request: Request) {
