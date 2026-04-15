@@ -78,8 +78,6 @@ npm run lint                         # ESLint
 - `GET  /api/athletes/[id]/activities` — Paginated activity list
 - `GET  /api/team/overview` — Coach dashboard: all athletes with CTL/ATL/TSB, injury risk, red flags
 - `GET  /api/team/rankings` — Rankings by TSS, duration, distance
-- `GET  /api/auth/garmin/[...]` — Garmin OAuth scaffold (not yet implemented)
-
 ## Tech Stack
 
 - **Runtime:** Node.js, TypeScript (ESM)
