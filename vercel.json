@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "experimentalServices": {
+    "web": {
+      "entrypoint": "apps/web",
+      "routePrefix": "/"
+    },
+    "backend": {
+      "entrypoint": "services/garmin/main.py",
+      "routePrefix": "/server"
+    }
+  },
+  "crons": [
+    { "path": "/api/garmin/cron", "schedule": "0 6 * * *" }
+  ]
+}

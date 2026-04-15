@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return process.env.NODE_ENV === 'development'
+      ? [{ source: '/server/:path*', destination: 'http://127.0.0.1:8000/server/:path*' }]
+      : [];
+  },
 };
 
 export default nextConfig;
