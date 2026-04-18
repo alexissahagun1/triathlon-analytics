@@ -531,7 +531,7 @@ git commit -m "feat: add AES-256-GCM encryption for Garmin tokens"
 
 ## Task 5: Supabase Storage Bucket
 
-- [ ] **Step 1: Create the garmin-fit bucket**
+- [x] **Step 1: Create the garmin-fit bucket**
 
 ```bash
 cd /Users/sw/Documents/triathlon-analytics
